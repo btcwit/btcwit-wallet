@@ -1,0 +1,90 @@
+# Dream / xp coding style.
+# Base: Google. Overrides chosen to match existing code in dream/DClasses/
+# (Allman braces, 4-space indent, pointer-left, 120-column lines).
+#
+# Run: clang-format -i <file>   (or via the project's pre-commit hook)
+
+Language: Cpp
+BasedOnStyle: Google
+
+# Indent / width
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+AccessModifierOffset: -4
+NamespaceIndentation: None
+ColumnLimit: 120
+
+# Braces — codebase uses Allman ({ on its own line for funcs/classes/if/for/...)
+BreakBeforeBraces: Allman
+
+# Pointer/reference — codebase writes `DByte* p`, not `DByte *p`
+PointerAlignment: Left
+DerivePointerAlignment: false
+
+# Includes — keep author's grouping; don't reshuffle blocks across the file
+SortIncludes: false
+IncludeBlocks: Preserve
+
+# Line breaks / packing
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Empty
+BinPackArguments: true
+BinPackParameters: true
+AlwaysBreakTemplateDeclarations: Yes
+Cpp11BracedListStyle: false
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpacesBeforeTrailingComments: 2
+SpaceAfterCStyleCast: false
+SpaceAfterTemplateKeyword: true
+
+# Misc
+Standard: c++11
+FixNamespaceComments: true
+ReflowComments: false
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 2
+SortUsingDeclarations: false
+
+---
+# Objective-C++ (.mm, mac/iOS 壳与 OCBridge) —— 同一套规矩; 没有这一节 clang-format 会直接拒绝 .mm 文件
+# ("Configuration file(s) do(es) not support Objective-C").
+Language: ObjC
+BasedOnStyle: Google
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+AccessModifierOffset: -4
+NamespaceIndentation: None
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+PointerAlignment: Left
+DerivePointerAlignment: false
+SortIncludes: false
+IncludeBlocks: Preserve
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Empty
+BinPackArguments: true
+BinPackParameters: true
+Cpp11BracedListStyle: false
+SpaceBeforeParens: ControlStatements
+SpacesBeforeTrailingComments: 2
+SpaceAfterCStyleCast: false
+ObjCBlockIndentWidth: 4
+ObjCSpaceAfterProperty: true
+ObjCSpaceBeforeProtocolList: true
+ReflowComments: false
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 2

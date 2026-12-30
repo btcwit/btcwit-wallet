@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none';">
+<title>BTCWit Wallet</title>
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+
+<div class="rz l" data-rz="l"></div>
+<div class="rz r" data-rz="r"></div>
+<div class="rz t" data-rz="t"></div>
+<div class="rz b" data-rz="b"></div>
+<div class="rz tl" data-rz="tl"></div>
+<div class="rz tr" data-rz="tr"></div>
+<div class="rz bl" data-rz="bl"></div>
+<div class="rz br" data-rz="br"></div>
+
+<header class="titlebar" id="titlebar">
+  <div class="titlebar-left">
+    <span class="brand-mark" aria-hidden="true">₿</span>
+    <span class="brand-title">BTCWit Wallet</span>
+    <div class="net-switch" role="tablist" aria-label="Switch Mainnet or Testnet">
+      <button class="net-btn active" id="btnNetMain" type="button">Mainnet</button>
+      <button class="net-btn" id="btnNetTest" type="button">Testnet</button>
+      <select class="net-sub-sel" id="netSubSelect" title="Select Bitcoin test/regtest network (Testnet4 / Testnet3 / Signet / Regtest)" aria-label="Select test network">
+        <option value="btc-testnet4">Testnet4</option>
+        <option value="btc-testnet" selected>Testnet3</option>
+        <option value="btc-signet">Signet</option>
+        <option value="btc-regtest">Regtest</option>
+      </select>
+    </div>
+  </div>
+  <div class="titlebar-right">
+    <button class="icon-btn" id="drawerToggleBtn" style="display:none;" title="View latest result" aria-label="View latest result">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+        <line x1="15" y1="4" x2="15" y2="20"></line>
+      </svg>
+    </button>
+    <button class="titlebar-pill" id="btnAirGapToggle" type="button" title="Toggle Air-Gap offline signing mode (hard-blocks all outbound network requests and monitors active network adapters)">
+      <span id="airGapPillText">Online</span>
+    </button>
+    <button class="titlebar-pill" id="btnTopNetLog" type="button" title="Open network &amp; RPC call log">
+      <span>RPC Log</span>
+      <span class="pill-cnt" id="topNetLogBadge">0</span>
+    </button>
+    <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+    </button>
+    <div class="win-btns" id="winbtns">
+      <button class="win-btn" id="btnWinMin" title="Minimize">─</button>
+      <button class="win-btn" id="btnWinMax" title="Maximize">□</button>
+      <button class="win-btn close" id="btnWinClose" title="Close">✕</button>
+    </div>
+  </div>
+</header>
+
+<div class="testnet-banner" id="testnetBanner">
+  Connected to <strong>Bitcoin Testnet</strong> (prefix tb1q / tb1p) — for testing only; testnet coins have no real value
+</div>
+
+<div class="airgap-banner" id="airGapBanner"></div>
+
+<div class="crash-banner" id="crashBanner">
+  <span>An unexpected exit was detected on the last run. A diagnostic stack trace was saved.</span>
+  <button class="btn sm" id="btnOpenCrashBanner">View Report</button>
+</div>
+
+<!-- View 1: Minimal welcome screen when no wallets exist -->
+<section class="welcome-view on" id="welcomeView">
+  <div class="welcome-core">
+    <div class="welcome-emblem" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+        <path d="M13.5 5v3.2M18.2 5v3.2M13.5 23.8V27M18.2 23.8V27" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M10.5 8.5h7.6c2.6 0 4.4 1.3 4.4 3.5 0 1.6-1 2.8-2.5 3.2 2 .4 3.3 1.7 3.3 3.7 0 2.6-2 4.3-5.1 4.3h-7.7V8.5zm3.3 5.7h3.5c1.2 0 1.9-.6 1.9-1.6 0-1-.7-1.5-1.9-1.5h-3.5v3.1zm0 6.3h4.1c1.3 0 2.1-.6 2.1-1.8 0-1.1-.8-1.7-2.2-1.7h-4v3.5z" fill="#fff"/>
+      </svg>
+    </div>
+    <h1 class="welcome-title">BTCWit Wallet</h1>
+    <p class="welcome-sub">Self-custodial native Bitcoin desktop wallet · SegWit / Taproot / P2WSH Multisig · PSBT</p>
+    <div class="welcome-actions">
+      <button class="btn primary lg" id="btnWelcomeCreate">Create Wallet</button>
+      <button class="btn lg" id="btnWelcomeMultisig">Create Multisig</button>
+      <button class="btn lg" id="btnWelcomeImport">Import Wallet</button>
+    </div>
+  </div>
+  <div class="welcome-footer">
+    <span>v1.0.0</span>
+    <span>·</span>
+    <button class="link-btn" id="btnWelcomeWatchOnly">Import Watch-Only</button>
+    <span>·</span>
+    <button class="link-btn" id="btnWelcomeWizard">Air-Gap Pairing Wizard</button>
+    <span>·</span>
+    <button class="link-btn" id="btnWelcomeVaultImport">Restore .btcwitvault</button>
+    <span>·</span>
+    <button class="link-btn" id="btnWelcomeAbout">About</button>
+    <button class="link-btn" id="btnWelcomeCrash" style="display:none;color:var(--warn);">Crash Report</button>
+  </div>
+</section>
+
+<!-- View 2: Native Bitcoin workspace -->
+<main class="app-view" id="appView">
+  <aside class="sidebar">
+    <div class="side-block">
+      <div class="side-hdr">
+        <span>BTC Wallets</span>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="icon-btn" id="btnDeriveSubAccount" style="width:22px;height:22px;font-size:11px;font-weight:700;" title="Derive an independent BIP-44/84/86 sub-account (#1/#2...) from the current seed" aria-label="Derive sub-account from same seed">#</button>
+          <button class="icon-btn" id="btnAddWallet" style="width:22px;height:22px;" title="Add BTC Wallet" aria-label="Add BTC Wallet">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="wallet-list" id="walletList"></div>
+    </div>
+
+    <div class="side-block">
+      <div class="side-hdr"><span>Navigation</span></div>
+      <button class="nav-item active" id="nav-transfer" data-tab="transfer"><span>Send</span></button>
+      <button class="nav-item" id="nav-psbt" data-tab="psbt"><span>PSBT / Multisig</span><span class="nav-badge" id="psbtNavBadge">PSBT</span></button>
+      <button class="nav-item" id="nav-utxo" data-tab="utxo"><span>UTXOs / Addresses</span><span class="nav-badge" id="utxoBadge">0</span></button>
+      <button class="nav-item" id="nav-history" data-tab="history"><span>Transactions</span><span class="nav-badge" id="historyBadge">0</span></button>
+      <button class="nav-item" id="nav-tools" data-tab="tools"><span>Pro Tools</span><span class="nav-badge" id="toolsNavBadge">PRO</span></button>
+      <button class="nav-item" id="nav-contacts" data-tab="contacts"><span>Address Book</span><span class="nav-badge" id="contactBadge">0</span></button>
+      <button class="nav-item" id="nav-pqc" data-tab="pqc"><span>Quantum Security</span><span class="nav-badge" id="pqcLockBadge">PQC</span></button>
+    </div>
+
+    <div class="side-footer">
+      <span>v1.0.0</span>
+      <div style="display:flex;gap:8px;">
+        <button class="link-btn" id="btnSideCrash" style="display:none;color:var(--warn);">Crash</button>
+        <button class="link-btn" id="btnSideAbout">About</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-inner">
+      <!-- Top BTC asset summary card -->
+      <div class="asset-hero">
+        <div class="asset-top">
+          <div class="addr-mode-seg" id="addrModeSeg" role="tablist" aria-label="BTC Address Type">
+            <button class="addr-mode-btn active" id="modeSegwitBtn" type="button">SegWit (bc1q)</button>
+            <button class="addr-mode-btn" id="modeTaprootBtn" type="button">Taproot (bc1p)</button>
+            <select class="addr-mode-more" id="addrMoreSelect" title="Switch legacy address formats (Nested P2SH / Legacy P2PKH)">
+              <option value="">More…</option>
+              <option value="nested">Nested (3...)</option>
+              <option value="legacy">Legacy (1...)</option>
+            </select>
+          </div>
+          <div class="ms-hero-bar" id="multisigHeroBar">
+            <span class="tag ok" id="multisigPolicyBadge">P2WSH 2-of-3</span>
+            <span class="tag" id="multisigSignerBadge">Local Signer</span>
+            <button class="btn sm ghost" id="btnCopyHeroDescriptor" type="button">Copy Descriptor</button>
+            <button class="btn sm" id="btnMsSyncNet" type="button" style="display:none;color:var(--warn);border-color:var(--warn);">Switch Network</button>
+          </div>
+          <div class="balance-wrap">
+            <div class="balance-col">
+              <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                <span class="balance-val mono" id="balanceText">-- BTC</span>
+                <span class="fiat-val mono" id="fiatValueText" style="display:none;"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                <span class="balance-sub" id="balanceSubText">Click Refresh to sync balance, UTXOs &amp; fee rates</span>
+                <label class="fiat-inline" id="fiatToggleWrap" title="Disabled by default for privacy; when enabled, fetches Mempool exchange rates on demand in Online mode">
+                  <input type="checkbox" id="chkFiatToggle">
+                  <span>Fiat</span>
+                </label>
+                <select class="fiat-sel" id="fiatCurrSelect" style="display:none;" aria-label="Fiat currency">
+                  <option value="USD" selected>USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="CNY">CNY</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn sm" id="btnRefreshNet">Refresh</button>
+            <button class="help-dot" id="helpApiRefresh" type="button" aria-label="Refresh endpoint details" data-help="Loading...">?</button>
+          </div>
+        </div>
+        <div class="asset-addr-row">
+          <span class="asset-addr-text" id="activeBtcAddr">--</span>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button class="btn sm ghost" id="btnOpenColdHotWizard" type="button" title="Open the 3-step air-gap cold/hot pairing wizard">Air-Gap Pair</button>
+            <button class="btn sm ghost" id="btnOpenReceiveQr" type="button" title="Generate a BIP-21 receive QR code">Receive QR</button>
+            <button class="btn sm ghost" id="btnCopyAddr">Copy Address</button>
+          </div>
+        </div>
+        <div class="hd-bar">
+          <select class="hd-select" id="btcSlotSelect" title="Select BTC HD receive or change address slot"></select>
+          <button class="btn sm" id="btnBtcNextRecv" type="button" title="Derive a fresh unused BIP-84/86 receive address">+ New Address</button>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="chkAutoRotateChange" checked>
+            <span>Auto-Rotate Change</span>
+            <button class="help-dot" type="button" aria-label="Change rotation help" data-help="When enabled, every BTC transaction automatically sends change to a fresh BIP-84/86 change address (/1/c), preventing address reuse and public key exposure.">?</button>
+          </label>
+        </div>
+        <div class="pq-strip" id="pqExposureStrip">
+          <span class="title-help">
+            <span id="pqExposureText">PubKey Exposure · Unchecked</span>
+            <button class="help-dot" id="pqExposureHelpBtn" type="button" aria-label="Quantum pubkey exposure help" data-help="SegWit addresses keep the public key hidden behind HASH160 until first spend (quantum-resistant against Shor's algorithm). Taproot addresses expose the tweaked public key directly. Click Refresh to check on-chain status.">?</button>
+          </span>
+          <span class="tag" id="pqExposureTag">Unchecked</span>
+        </div>
+        <div class="node-strip" id="nodeStrip">
+          <div class="node-strip-left">
+            <span class="node-label-text" id="activeNodeLabel">Node: Default Mainnet (Mempool)</span>
+            <button class="help-dot" id="nodeApiHelpBtn" type="button" aria-label="Active node details" data-help="Loading...">?</button>
+          </div>
+          <div class="node-strip-right">
+            <button class="btn sm ghost" id="btnTorToggle" type="button" style="padding:2px 8px;font-size:11px;" title="Start managed Tor (127.0.0.1:19050) or attach to system Tor (9050/9150) to route all BTC traffic anonymously">Tor: Off</button>
+            <span class="tag" id="proxyStateBadge">Direct</span>
+            <button class="link-btn" id="btnOpenNetLogStrip" type="button" style="color:var(--text-2);">RPC Log</button>
+            <button class="link-btn" id="btnOpenNodeCfg" type="button" style="color:var(--accent);">Node &amp; Proxy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Unified BTC Transaction Workshop -->
+      <div class="tab-pane active" id="pane-transfer">
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">Bitcoin Transaction Workshop</span>
+              <button class="help-dot" id="helpApiTransfer" type="button" aria-label="Send &amp; broadcast endpoint details" data-help="Loading...">?</button>
+            </span>
+            <span class="tag" id="signModeBadge">BIP-84 SegWit Signing</span>
+          </div>
+
+          <div class="scene-bar" id="txSceneBar" role="tablist" aria-label="BTC Transaction Type">
+            <button class="scene-pill active" type="button" data-tx-scene="normal">Standard Send</button>
+            <button class="scene-pill" type="button" data-tx-scene="batch">Batch (1-to-Many)</button>
+            <button class="scene-pill" type="button" data-tx-scene="opreturn">OP_RETURN</button>
+            <button class="scene-pill" type="button" data-tx-scene="script">Timelock / HTLC</button>
+            <button class="scene-pill" type="button" data-tx-scene="runes">Runes</button>
+          </div>
+
+          <div class="coinctrl-banner" id="coinCtrlBanner">
+            <span id="coinCtrlText">Manual coin control locked: 0 UTXOs</span>
+            <button class="btn sm ghost" id="btnClearCoinCtrl" type="button" style="color:var(--warn);">Clear Selection</button>
+          </div>
+
+          <!-- Scene A: Standard / OP_RETURN / Runes recipient -->
+          <div id="sceneRecipientWrap" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field" id="fieldRecipient">
+              <div class="field-top">
+                <span id="txToLabel">Recipient Address</span>
+                <span class="valid-pill" id="addrValidHint"></span>
+              </div>
+              <div class="field-row">
+                <input class="input mono" id="txTo" placeholder="bc1q... / bc1p... / sp1q... / user@domain.com / bitcoin:...?pj=...">
+                <button class="btn sm" id="btnPickContact" type="button">Contacts</button>
+              </div>
+              <div class="coin-ctrl-bar" id="txPayjoinBanner" style="display:none;margin-top:6px;">
+                <span id="txPayjoinBannerText">PayJoin privacy payment URI detected</span>
+                <button class="btn sm primary" id="btnTxGoPayJoin" type="button">Open PayJoin Flow</button>
+              </div>
+              <div class="coin-ctrl-bar" id="txBip353Banner" style="display:none;margin-top:6px;">
+                <span id="txBip353BannerText">BIP-353 human-readable Bitcoin address detected (enforces DNSSEC AD=true)</span>
+                <button class="btn sm primary" id="btnTxResolveBip353" type="button">Resolve via DoH + DNSSEC</button>
+              </div>
+            </div>
+
+            <div class="field" id="fieldAmount">
+              <div class="field-top">
+                <span class="title-help">
+                  <span id="txAmountLabel">Amount</span>
+                  <button class="help-dot" type="button" aria-label="Dust limit help" data-help="The Bitcoin dust limit is 546 sats (0.00000546 BTC); standard outputs below this are rejected by nodes. OP_RETURN and P2A anchors allow 0 sats. Clicking Max deducts exact miner fees and eliminates dust change.">?</button>
+                </span>
+                <span class="mono" id="amountSatsHint" style="font-size:11.5px;">≥ 546 sats</span>
+              </div>
+              <div class="amount-box">
+                <input class="input mono" id="txAmount" placeholder="0.001">
+                <button class="btn sm ghost" id="btnSendMax" type="button" style="white-space:nowrap;margin-right:4px;" title="Spend all selected (or all unfrozen) UTXOs minus exact miner fees with zero change">Max</button>
+                <span class="amount-unit">BTC</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene B: 1-to-Many Batch -->
+          <div id="sceneBatchBox" style="display:none;flex-direction:column;gap:10px;">
+            <div class="field">
+              <div class="field-top">
+                <span class="title-help">
+                  <span>Recipients (one per line or comma-separated: address:amount_btc, up to 31 outputs in one tx)</span>
+                  <button class="help-dot" id="helpApiBatch" type="button" aria-label="Batch transaction help" data-help="Loading...">?</button>
+                </span>
+                <span id="batchSummary">0 outputs</span>
+              </div>
+              <textarea class="textarea" id="txBatch" rows="5" placeholder="bc1q... : 0.001&#10;bc1p... : 0.0025"></textarea>
+              <div class="field-row" style="justify-content:flex-end;">
+                <button class="btn sm" id="btnBatchContacts" type="button">Fill from Contacts</button>
+                <button class="btn sm ghost" id="btnBatchClear" type="button">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene C: OP_RETURN on-chain data attestation -->
+          <div id="sceneOpRetBox" style="display:none;flex-direction:column;gap:10px;">
+            <div class="field">
+              <div class="field-top">
+                <span class="title-help">
+                  <span>OP_RETURN Payload (0 sat unspendable output · max 80 bytes)</span>
+                  <button class="help-dot" type="button" aria-label="OP_RETURN help" data-help="OP_RETURN creates a 0 sat provably unspendable data output permanently anchored to the Bitcoin blockchain without bloating the UTXO set. Leave the recipient address blank to send only the OP_RETURN output and return change to your wallet.">?</button>
+                </span>
+                <span class="mono" id="opRetByteCount" style="font-size:11.5px;">0 / 80 B</span>
+              </div>
+              <div class="seg-tabs" style="max-width:220px;">
+                <button class="seg-tab active" id="btnOpRetModeText" type="button">UTF-8 Text</button>
+                <button class="seg-tab" id="btnOpRetModeHex" type="button">Hex</button>
+              </div>
+              <input class="input mono" id="txOpRetInput" placeholder="Text to anchor on-chain (e.g. BTCWit Wallet Proof 2026) or even-length Hex">
+            </div>
+          </div>
+
+          <!-- Scene D: Runes Protocol (OP_RETURN OP_13 Runestone) -->
+          <div id="sceneRunesBox" style="display:none;flex-direction:column;gap:10px;">
+            <div class="field-top">
+              <span class="title-help">
+                <span>Runes Protocol (OP_RETURN OP_13 · LEB128 Runestone)</span>
+                <button class="help-dot" type="button" aria-label="Runes protocol help" data-help="Runes encodes LEB128 Runestone directives (Transfer Edict or Etch) inside an OP_RETURN OP_13 output. Leaving the recipient address blank sends the 546-sat postage output to your active address (output #0).">?</button>
+              </span>
+              <div class="seg-tabs" style="width:190px;">
+                <button class="seg-tab active" id="btnRuneModeTransfer" type="button">Transfer Rune</button>
+                <button class="seg-tab" id="btnRuneModeEtch" type="button">Etch Rune</button>
+              </div>
+            </div>
+            <div id="runesTransferFields" class="grid-2">
+              <div class="field">
+                <div class="field-top"><span>Rune Block Height (Block)</span></div>
+                <input class="input mono" id="runeBlockInput" placeholder="e.g. 840000">
+              </div>
+              <div class="field">
+                <div class="field-top"><span>Transaction Index in Block (TxIdx)</span></div>
+                <input class="input mono" id="runeTxIdxInput" placeholder="e.g. 1">
+              </div>
+              <div class="field" style="grid-column:1 / -1;">
+                <div class="field-top"><span>Transfer Amount (integer base units)</span></div>
+                <input class="input mono" id="runeAmountInput" placeholder="e.g. 1000">
+              </div>
+            </div>
+            <div id="runesEtchFields" class="grid-2" style="display:none;">
+              <div class="field">
+                <div class="field-top"><span>Rune Name (A-Z, optional • spacers)</span></div>
+                <input class="input mono" id="runeNameInput" placeholder="e.g. BTCWIT•GOLD">
+              </div>
+              <div class="field">
+                <div class="field-top"><span>Unicode Symbol (optional)</span></div>
+                <input class="input" id="runeSymbolInput" placeholder="e.g. ₿ or ¤">
+              </div>
+              <div class="field">
+                <div class="field-top"><span>Divisibility (0..38)</span></div>
+                <input class="input mono" id="runeDivInput" value="2">
+              </div>
+              <div class="field">
+                <div class="field-top"><span>Premine Amount</span></div>
+                <input class="input mono" id="runePremineInput" value="1000000">
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene E: Programmable Timelock & HTLC Smart Contracts (P2WSH) -->
+          <div id="sceneScriptBox" style="display:none;flex-direction:column;gap:10px;">
+            <div class="field">
+              <div class="field-top">
+                <span class="title-help">
+                  <span>P2WSH Script Contract Template</span>
+                  <button class="help-dot" type="button" aria-label="Bitcoin script contract help" data-help="• CLTV Absolute Timelock: Funds remain locked until the specified block height (&lt; 500,000,000) or Unix timestamp (≥ 500,000,000).&#10;• CSV Inheritance / Recovery Vault: Primary key can spend anytime; recovery key (defaults to wallet slot #1) can claim after N confirmation blocks.&#10;• HTLC Hash Timelock: Recipient claims immediately with the SHA-256 preimage; sender reclaims after timeout height (Lightning &amp; atomic swap primitive).">?</button>
+                </span>
+                <select class="hd-select" id="scriptTemplateSelect" style="max-width:250px;height:30px;">
+                  <option value="cltv">CLTV Absolute Timelock (CheckLockTimeVerify)</option>
+                  <option value="csv">CSV Dual-Path Inheritance / Recovery Vault</option>
+                  <option value="htlc">HTLC Hash Timelock (Atomic Swap / Lightning)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-top"><span id="scriptLockLabel">Lock Block Height / Timestamp</span></div>
+                <input class="input mono" id="scriptLockValue" value="900000" placeholder="e.g. 900000 or 144">
+              </div>
+              <div class="field" id="scriptSecPubField" style="display:none;">
+                <div class="field-top"><span>Recovery / Refund 33B PubKey (blank = slot #1)</span></div>
+                <input class="input mono" id="scriptSecPubHex" placeholder="Optional: 66-char 02/03 compressed pubkey hex">
+              </div>
+            </div>
+            <div class="field" id="scriptHtlcPreField" style="display:none;">
+              <div class="field-top"><span>HTLC Secret Preimage (SHA-256 hash lock computed automatically)</span></div>
+              <input class="input mono" id="scriptPreimageText" placeholder="e.g. atomic-swap-secret-2026">
+            </div>
+            <div class="action-bar">
+              <button class="btn primary" id="btnScriptCreate" type="button">Generate P2WSH Contract Address &amp; Script</button>
+            </div>
+            <div id="scriptResultBox" style="display:none;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+              <div class="pq-kv">
+                <div class="pq-kv-top"><span id="scriptSummaryLbl">P2WSH Contract Address</span><button class="btn sm ghost" id="btnCopyScriptAddr" type="button">Copy Address</button></div>
+                <div class="pq-kv-val" id="scriptAddrVal">--</div>
+              </div>
+              <div class="pq-kv">
+                <div class="pq-kv-top"><span>Bitcoin Script Assembly (ASM)</span><button class="btn sm ghost" id="btnCopyScriptHex" type="button">Copy WitnessScript Hex</button></div>
+                <div class="pq-kv-val" id="scriptAsmVal">--</div>
+              </div>
+              <details class="adv">
+                <summary>▸ Build &amp; Inspect Unlocking / Spend Transaction for this Contract UTXO</summary>
+                <div class="adv-body">
+                  <div class="grid-2">
+                    <div class="field">
+                      <div class="field-top"><span>Contract UTXO TxID (64-char Hex)</span></div>
+                      <input class="input mono" id="scriptSpendTxid" placeholder="Funding transaction TxID">
+                    </div>
+                    <div class="field">
+                      <div class="field-top"><span>Vout / Amount (sats)</span></div>
+                      <div class="field-row">
+                        <input class="input mono" id="scriptSpendVout" value="0" style="width:70px;flex:0 0 70px;">
+                        <input class="input mono" id="scriptSpendSats" placeholder="e.g. 100000">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <input class="input mono" id="scriptSpendTo" placeholder="Destination BTC address after unlock">
+                    <label id="scriptSecondaryPathWrap" style="display:none;align-items:center;gap:5px;font-size:12px;white-space:nowrap;">
+                      <input type="checkbox" id="chkScriptSecondaryPath">
+                      <span id="scriptSecondaryPathLbl">Use Recovery / Refund Path</span>
+                    </label>
+                  </div>
+                  <button class="btn sm primary" id="btnScriptSpendPreview" type="button">Sign &amp; Inspect Unlock Transaction</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="field" id="feeSection">
+            <div class="field-top">
+              <span class="title-help">
+                <span>Fee Rate (sat/vB)</span>
+                <button class="help-dot" id="helpApiFee" type="button" aria-label="Fee rate endpoint details" data-help="Loading...">?</button>
+              </span>
+              <span id="feeSourceHint">Click Refresh above to sync</span>
+            </div>
+            <div class="fee-grid">
+              <button class="fee-card" type="button" id="feeCardHour" data-fee-tier="hour">
+                <span class="fee-name">Economy</span>
+                <span class="fee-rate" id="feeRateHour">-- sat/vB</span>
+                <span class="fee-eta">~1 hour</span>
+              </button>
+              <button class="fee-card active" type="button" id="feeCardHalf" data-fee-tier="half">
+                <span class="fee-name">Standard</span>
+                <span class="fee-rate" id="feeRateHalf">-- sat/vB</span>
+                <span class="fee-eta">~30 min</span>
+              </button>
+              <button class="fee-card" type="button" id="feeCardFast" data-fee-tier="fast">
+                <span class="fee-name">Priority</span>
+                <span class="fee-rate" id="feeRateFast">-- sat/vB</span>
+                <span class="fee-eta">Next block</span>
+              </button>
+            </div>
+            <div class="field-row" style="margin-top:4px;">
+              <input class="input mono" id="btcFeeRate" placeholder="Custom sat/vB (blank = live standard fee rate)">
+            </div>
+          </div>
+
+          <details class="adv" id="advSection">
+            <summary>▸ Advanced Options (RBF · v3 TRUC/P2A · Timelock · Node &amp; Proxy · Offline UTXO)</summary>
+            <div class="adv-body">
+              <div class="adv-switch-row">
+                <label>
+                  <input type="checkbox" id="chkEnableRbf" checked>
+                  <span>Enable BIP-125 RBF (allows fee bumping or cancellation while unconfirmed)</span>
+                </label>
+                <label>
+                  <input type="checkbox" id="chkTrucP2a">
+                  <span>v3 TRUC + P2A Anchor (BIP-431)</span>
+                  <button class="help-dot" type="button" aria-label="v3 TRUC + P2A help" data-help="Builds a version=3 TRUC transaction with a 0-sat Pay-to-Anchor (bc1pfeessrawgf / tb1pfees9rn5nz) output so any party can CPFP-bump the transaction later.">?</button>
+                </label>
+              </div>
+              <div class="field">
+                <div class="field-top">
+                  <span>Absolute Timelock nLockTime (0 = immediate; &lt; 500M = block height; ≥ 500M = Unix seconds)</span>
+                </div>
+                <input class="input mono" id="txLockTime" type="number" min="0" value="0">
+              </div>
+              <div class="field">
+                <div class="field-top">
+                  <span class="title-help">
+                    <span>Sovereign Node Backend (Esplora / Electrum SSL·Tor / Bitcoin Core RPC)</span>
+                    <button class="help-dot" type="button" aria-label="Sovereign node backend help" data-help="Supports 3 sovereign node backends (Sparrow-compatible):&#10;• Esplora / Mempool REST: https://mempool.space/api&#10;• Electrum Server (TLS/Tor): ssl://electrum.blockstream.info:50002 or tcp://xxx.onion:50001 (with Tor SOCKS5 proxy 127.0.0.1:9050)&#10;• Bitcoin Core JSON-RPC: bitcoincore://rpcuser:rpcpass@127.0.0.1:8332 (credentials automatically redacted in logs)">?</button>
+                  </span>
+                  <span id="rpcSavedHint"></span>
+                </div>
+                <div class="backend-presets">
+                  <button class="chip" type="button" data-rpc-preset="esplora">Mempool (Esplora)</button>
+                  <button class="chip" type="button" data-rpc-preset="electrum">Electrum SSL</button>
+                  <button class="chip" type="button" data-rpc-preset="tor">Electrum Tor (.onion)</button>
+                  <button class="chip" type="button" data-rpc-preset="core">Bitcoin Core Local RPC</button>
+                </div>
+                <div class="field-row">
+                  <input class="input mono" id="txRpc" placeholder="https://... | ssl://electrum:50002 | bitcoincore://user:pass@127.0.0.1:8332">
+                  <button class="btn sm" id="btnTestBackend" type="button">Test</button>
+                  <button class="btn sm" id="btnSaveRpc" type="button">Save Node</button>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
+                    <input type="checkbox" id="chkAllowSelfSigned">
+                    <span>Allow LAN self-signed Electrum TLS certs (Umbrel / Fulcrum / Start9)</span>
+                  </label>
+                  <span class="tag" id="backendTestResult" style="display:none;">--</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-top">
+                  <span class="title-help">
+                    <span>Network Proxy (HTTP / SOCKS5, blank = direct)</span>
+                    <button class="help-dot" type="button" aria-label="Proxy configuration help" data-help="• Direct internet or system VPN / TUN mode: leave blank for direct connections.&#10;• Local HTTP/SOCKS proxy (e.g. Tor or proxy client): enter the proxy URL explicitly since native requests bypass OS proxy settings.&#10;• Examples: http://127.0.0.1:7890 or socks5://127.0.0.1:9050 (supports user:pass@ auth, stored encrypted; localhost is always bypassed).">?</button>
+                  </span>
+                  <span id="proxySavedHint">Direct connection</span>
+                </div>
+                <div class="field-row">
+                  <input class="input mono" id="txProxy" placeholder="Blank for direct, e.g. http://127.0.0.1:7890 or socks5://127.0.0.1:9050">
+                  <button class="btn sm" id="btnSaveProxy" type="button">Save Proxy</button>
+                  <button class="btn sm ghost" id="btnClearProxy" type="button" style="display:none;">Clear</button>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-top"><span>Offline Signing UTXO TxID (64-char hex, or auto-fill from the UTXOs tab)</span></div>
+                <input class="input mono" id="offBtcTxid" placeholder="Previous unspent transaction hash (txid)">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <div class="field-top"><span>Output Index (Vout)</span></div>
+                  <input class="input mono" id="offBtcVout" value="0">
+                </div>
+                <div class="field">
+                  <div class="field-top"><span>UTXO Value (satoshis)</span></div>
+                  <input class="input mono" id="offBtcVal" placeholder="e.g. 500000">
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="action-bar" id="transferActionBar">
+            <button class="btn primary" id="btnSendOnline" type="button">Sign &amp; Broadcast</button>
+            <button class="btn" id="btnPreviewAnatomy" type="button">Inspect Tx</button>
+            <button class="btn" id="btnStonewallBuild" type="button" title="Single-user Stonewall simulated CoinJoin: splits UTXOs into two equal outputs + two change outputs and computes Boltzmann entropy">Stonewall Privacy</button>
+            <button class="btn" id="btnExportSinglePsbt" type="button" title="Build a standard unsigned BIP-174 / BIP-370 PSBT for air-gapped or hardware wallet signing">Export Unsigned PSBT</button>
+            <select class="psbt-ver-sel" id="psbtVerSelect" title="Select exported PSBT specification version">
+              <option value="0" selected>PSBT v0</option>
+              <option value="2">PSBT v2</option>
+            </select>
+            <button class="btn" id="btnSimulate" type="button">Estimate Fee</button>
+            <button class="btn" id="btnSignOffline" type="button">Sign Offline</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1b: Collaborative Signing (P2WSH PSBT / Taproot MuSig2 / CoinJoin) -->
+      <div class="tab-pane" id="pane-psbt">
+        <div class="scene-bar" id="coopModeBar" role="tablist" aria-label="Collaborative Transaction Mode">
+          <button class="scene-pill active" type="button" data-coop-mode="psbt">P2WSH Multisig (PSBT)</button>
+          <button class="scene-pill" type="button" data-coop-mode="musig2">Taproot MuSig2</button>
+          <button class="scene-pill" type="button" data-coop-mode="coinjoin">Collaborative CoinJoin</button>
+        </div>
+
+        <div class="coop-pane active" id="coop-psbt">
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">BIP-174 / BIP-370 PSBT Sign, Combine &amp; Broadcast</span>
+              <button class="help-dot" id="helpApiPsbt" type="button" aria-label="PSBT workflow &amp; broadcast help" data-help="Loading...">?</button>
+            </span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="tag" id="psbtVersionBadge" style="display:none;">PSBT v0</span>
+              <span class="tag" id="psbtStageTag">Waiting for PSBT</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <span>PSBT Payload (Base64 · Compatible with Bitcoin Core / Sparrow / Coldcard / Electrum)</span>
+              <button class="link-btn" id="btnPsbtGoTransfer" type="button" style="color:var(--accent);">Create Multisig Tx in Send</button>
+            </div>
+            <textarea class="textarea mono" id="psbtBase64Input" rows="4" placeholder="Paste Base64 BIP-174/370 PSBT (cHNidP8...), or create one from the Send tab with a multisig wallet"></textarea>
+          </div>
+          <div class="field-row" style="flex-wrap:wrap;">
+            <button class="btn sm primary" id="btnPsbtInspect" type="button">Inspect &amp; Verify</button>
+            <select class="hd-select" id="psbtSignerWalletSelect" style="max-width:190px;height:30px;" title="Select local wallet to sign this PSBT"></select>
+            <button class="btn sm" id="btnPsbtSign" type="button">Sign Locally</button>
+            <button class="btn sm" id="btnPsbtToggleCombine" type="button">Combine PSBT</button>
+            <button class="btn sm" id="btnPsbtTogglePrevTx" type="button" title="Attach full previous transaction NON_WITNESS_UTXO (0x00) for Legacy/Nested/Coldcard inputs and verify TXID">Attach PrevTx</button>
+            <button class="btn sm" id="btnPsbtLoadFile" type="button" title="Import binary .psbt file from disk or SD card">Load .psbt</button>
+            <button class="btn sm" id="btnPsbtSaveFile" type="button" title="Save standard binary .psbt file for hardware wallets or Sparrow">Save .psbt</button>
+            <button class="btn sm" id="btnPsbtBbqrExport" type="button" title="Encode as Coldcard Q / Sparrow BBQr or BC-UR animated QR, or scan/decode frames">BBQr / QR</button>
+            <button class="btn sm ghost" id="btnPsbtCopy" type="button">Copy</button>
+            <button class="btn sm ghost" id="btnPsbtClear" type="button">Clear</button>
+          </div>
+
+          <div id="psbtCombineBox" style="display:none;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--border);">
+            <div class="field-top"><span>Paste the partially signed Base64 PSBT from another cosigner</span></div>
+            <textarea class="textarea mono" id="psbtCombineInput" rows="3" placeholder="cHNidP8..."></textarea>
+            <div class="field-row">
+              <button class="btn sm primary" id="btnPsbtDoCombine" type="button">Combine Both PSBTs</button>
+              <button class="btn sm ghost" id="btnPsbtCancelCombine" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div id="psbtPrevTxBox" style="display:none;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--border);">
+            <div class="field-top">
+              <span class="title-help">
+                <span>Attach Full Previous Transaction NON_WITNESS_UTXO (0x00) to Input</span>
+                <button class="help-dot" type="button" aria-label="NON_WITNESS_UTXO help" data-help="Some hardware wallets (e.g. Coldcard, Trezor) and Legacy/Nested P2SH inputs require embedding the full previous raw transaction (key 0x00) to prevent SegWit fee-spoofing attacks. The stripped TXID is verified strictly against the input prevTxid.">?</button>
+              </span>
+            </div>
+            <div class="field-row">
+              <input class="input mono" id="psbtPrevTxIdx" style="max-width:110px;" value="0" placeholder="Input #">
+              <input class="input mono" id="psbtPrevTxHex" placeholder="Paste full previous raw transaction hex (01000000... or 02000000...)">
+            </div>
+            <div class="field-row">
+              <button class="btn sm primary" id="btnPsbtDoAttachPrevTx" type="button">Verify &amp; Attach 0x00</button>
+              <button class="btn sm ghost" id="btnPsbtCancelPrevTx" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div id="psbtAuditBox" style="display:none;flex-direction:column;gap:10px;padding-top:8px;border-top:1px solid var(--border);">
+            <div class="psbt-stats-grid">
+              <div class="psbt-stat-cell">
+                <span class="psbt-stat-k">Unsigned TxID</span>
+                <span class="psbt-stat-v" id="psbtAuditTxid">--</span>
+              </div>
+              <div class="psbt-stat-cell">
+                <span class="psbt-stat-k">Signature Progress</span>
+                <span class="psbt-stat-v" id="psbtAuditSigProgress">--</span>
+              </div>
+              <div class="psbt-stat-cell">
+                <span class="psbt-stat-k">Total Input / Output</span>
+                <span class="psbt-stat-v" id="psbtAuditAmounts">--</span>
+              </div>
+              <div class="psbt-stat-cell">
+                <span class="psbt-stat-k">Fee &amp; Fee Rate</span>
+                <span class="psbt-stat-v" id="psbtAuditFee">--</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <span class="title-help">
+                  <span>Outputs &amp; Change Verification</span>
+                  <button class="help-dot" type="button" aria-label="Change verification help" data-help="When the matching multisig wallet is selected, each output script is checked against valid derived change slots to detect change-address hijacking. Green badges indicate verified wallet change.">?</button>
+                </span>
+                <span id="psbtAuditOutCount">0 outputs</span>
+              </div>
+              <div class="psbt-io-list" id="psbtAuditOutputs"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <span>Input UTXOs &amp; Per-Input Signature Audit</span>
+                <span id="psbtAuditInCount">0 inputs</span>
+              </div>
+              <div class="psbt-io-list" id="psbtAuditInputs"></div>
+            </div>
+
+            <div class="action-bar">
+              <button class="btn primary" id="btnPsbtFinalizeBroadcast" type="button" disabled>Finalize &amp; Broadcast</button>
+              <button class="btn" id="btnPsbtFinalizeOffline" type="button" disabled>Finalize &amp; Inspect RawTx</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="hwiCard">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">USB Hardware Wallets (Coldcard / Trezor / Ledger / BitBox02)</span>
+              <button class="help-dot" type="button" aria-label="USB hardware wallet help" data-help="Native USB HID integration for 4 major hardware wallets (Windows hid.dll / macOS IOKit / Linux /dev/hidraw*, offline-capable even in Air-Gap mode):&#10;• Coldcard Mk3/Mk4/Q: CKCC protocol for xpub export, on-screen address verification &amp; USB PSBT signing&#10;• Trezor One/T/Safe 3/5 / OneKey / KeepKey: Protobuf-over-HID xpub, screen verify &amp; interactive SignTx&#10;• Ledger Nano S/S+/X/Stax/Flex: Bitcoin App v2 APDU + Merkle client interpreter, policy registration &amp; HMAC persistence&#10;• BitBox02: U2F-HID + full Noise_XX_25519_ChaChaPoly_SHA256 encrypted channel + 20-char OLED pairing code">?</button>
+            </span>
+            <button class="btn sm primary" id="btnHwiScanPsbt" type="button">Scan USB Devices</button>
+          </div>
+          <div class="list" id="hwiDeviceList">
+            <div class="empty-tip" style="padding:10px 0;">No USB hardware wallet detected. Connect your device, unlock with PIN, open the Bitcoin app, and click Scan.</div>
+          </div>
+          <div class="pq-kv" id="hwiBitBoxPairBox" style="display:none;margin-top:8px;">
+            <div class="pq-kv-top">
+              <span id="hwiBitBoxPairMeta">BitBox02 Noise_XX OLED Pairing Code (verify character-for-character on device screen against MITM)</span>
+              <button class="btn sm ghost" id="btnCloseBitBoxPair" type="button">Hide</button>
+            </div>
+            <div class="pq-kv-val mono" id="hwiBitBoxPairCode" style="font-size:15px;font-weight:700;letter-spacing:1.5px;white-space:pre-line;color:var(--ok);">--</div>
+            <div class="mono" id="hwiBitBoxPairHash" style="font-size:11px;color:var(--muted);word-break:break-all;">--</div>
+          </div>
+          <div id="hwiLedgerRegBox" style="display:none;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+            <div class="field-top">
+              <span style="font-weight:600;">Ledger Bitcoin App v2 Multisig / Policy Registration (CLA=0xE1 INS=0x02 · Auto-saves HMAC)</span>
+              <button class="btn sm ghost" id="btnCloseLedgerReg" type="button">Hide</button>
+            </div>
+            <div class="grid-2">
+              <input class="input" id="ledgerRegName" placeholder="Policy name (≤64 chars, e.g. Family 2-of-3 Vault)">
+              <input class="input mono" id="ledgerRegTemplate" placeholder="Descriptor template, e.g. wsh(sortedmulti(2,@0/**,@1/**,@2/**))">
+            </div>
+            <textarea class="textarea mono" id="ledgerRegKeys" rows="3" placeholder="One cosigner key expression per line, e.g. [d34db33f/48'/0'/0'/2']xpub6..."></textarea>
+            <div class="field-row">
+              <button class="btn sm primary" id="btnDoLedgerRegister" type="button">Verify &amp; Register on Ledger</button>
+              <button class="btn sm" id="btnFillLedgerFromActive" type="button">Fill from Active Multisig</button>
+            </div>
+            <div class="pq-kv" id="ledgerRegResultBox" style="display:none;">
+              <div class="pq-kv-top">
+                <span id="ledgerRegResultMeta">Ledger Registration Token (WalletID / HMAC)</span>
+                <button class="btn sm ghost" id="btnCopyLedgerHmac" type="button">Copy HMAC</button>
+              </div>
+              <div class="pq-kv-val mono" id="ledgerRegResultVal" style="word-break:break-all;">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">My BIP-48 Multisig Public Key (xpub / Zpub)</span>
+              <button class="help-dot" type="button" aria-label="BIP-48 pubkey help" data-help="Follows BIP-48 Native SegWit multisig derivation:&#10;• Mainnet: m/48'/0'/account'/2' (SLIP-132 Zpub)&#10;• Testnet: m/48'/1'/account'/2' (SLIP-132 Vpub)&#10;&#10;Contains only public key material — safe to share with cosigners or import into Sparrow / Coldcard to assemble M-of-N multisig.">?</button>
+            </span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select class="hd-select" id="psbtXpubWalletSelect" style="max-width:190px;height:30px;" title="Select local wallet to export BIP-48 xpub"></select>
+              <button class="btn sm" id="btnExportMyXpub" type="button">Export xpub</button>
+            </div>
+          </div>
+          <div id="myXpubResultBox" style="display:none;flex-direction:column;gap:8px;">
+            <div class="pq-kv">
+              <div class="pq-kv-top">
+                <span id="myXpubOriginLabel">Descriptor Key Expression ([fingerprint/path]xpub...)</span>
+                <button class="btn sm ghost" id="btnCopyMyKeyExpr" type="button">Copy keyExpr</button>
+              </div>
+              <div class="pq-kv-val" id="myXpubKeyExpr">--</div>
+            </div>
+            <div class="pq-kv">
+              <div class="pq-kv-top">
+                <span id="myXpubZpubLabel">SLIP-132 Extended Public Key (Zpub / Vpub)</span>
+                <button class="btn sm ghost" id="btnCopyMyZpub" type="button">Copy Zpub</button>
+              </div>
+              <div class="pq-kv-val" id="myXpubZpub">--</div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Collaborative Sub-pane B: Taproot MuSig2 (BIP-327) N-of-N Private Multisig -->
+        <div class="coop-pane" id="coop-musig2">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Taproot MuSig2 (BIP-327) N-of-N Key Aggregation</span>
+                <button class="help-dot" type="button" aria-label="MuSig2 help" data-help="Follows BIP-327 KeySort + KeyAgg + TapTweak to aggregate N cosigners into a single standard 62-char bc1p/tb1p address. Spending aggregates into a single 64-byte Schnorr signature in two rounds — indistinguishable on-chain from single-sig for maximum privacy and lowest fees.&#10;Secret nonces stay locked in native memory and are wiped immediately via DSecureZero after signing.">?</button>
+              </span>
+              <span class="tag ok">BIP-327 · Schnorr</span>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-hdr">
+                <span>1. KeyAgg Public Keys → Private Taproot Address</span>
+                <button class="btn sm" id="btnMuSigMyPub" type="button">Get My 33B PubKey</button>
+              </div>
+              <div class="pq-kv" id="muSigMyPubBox" style="display:none;">
+                <div class="pq-kv-top"><span>My BIP-86 Compressed PubKey (33B · safe to share with cosigners)</span><button class="btn sm ghost" id="btnCopyMuSigMyPub" type="button">Copy</button></div>
+                <div class="pq-kv-val" id="muSigMyPubVal">--</div>
+              </div>
+              <textarea class="textarea mono" id="muSigPeerPubs" rows="2" placeholder="Paste cosigner 66-char compressed pubkeys (02/03...), one per line; your local pubkey is included automatically for KeySort + KeyAgg"></textarea>
+              <div class="field-row">
+                <button class="btn sm primary" id="btnMuSigKeyAgg" type="button">Aggregate bc1p Address</button>
+                <span class="mono" id="muSigAggAddrVal" style="font-size:11.5px;color:var(--ok);word-break:break-all;"></span>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-hdr">
+                <span>2. Transaction Parameters &amp; Round-1 Public Nonce</span>
+                <button class="btn sm primary" id="btnMuSigNonceGen" type="button">Generate Local Nonce</button>
+              </div>
+              <div class="grid-2">
+                <input class="input mono" id="muSigPrevTxid" placeholder="Previous UTXO TxID (blank to sign test message below)">
+                <div class="field-row">
+                  <input class="input mono" id="muSigPrevVout" value="0" style="width:62px;flex:0 0 62px;">
+                  <input class="input mono" id="muSigPrevSats" placeholder="Input sats">
+                </div>
+              </div>
+              <div class="grid-2">
+                <input class="input mono" id="muSigToAddr" placeholder="Destination BTC address">
+                <input class="input mono" id="muSigSendSats" placeholder="Output sats (diff = miner fee)">
+              </div>
+              <input class="input mono" id="muSigMsgText" placeholder="Or enter a test message / 64-char hex (demo 2-round Schnorr aggregation)">
+              <div class="pq-kv" id="muSigMyNonceBox" style="display:none;">
+                <div class="pq-kv-top"><span id="muSigSessionLbl">Round-1 Public Nonce (66B · share with all cosigners)</span><button class="btn sm ghost" id="btnCopyMuSigNonce" type="button">Copy Nonce</button></div>
+                <div class="pq-kv-val" id="muSigMyNonceVal">--</div>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-hdr">
+                <span>3. Round-2 Partial Sign &amp; 4. Final Schnorr Aggregation</span>
+              </div>
+              <textarea class="textarea mono" id="muSigAllNonces" rows="2" placeholder="Paste all N cosigner 132-char pubNonce hex values, one per line"></textarea>
+              <div class="field-row">
+                <button class="btn sm primary" id="btnMuSigPartialSign" type="button">Create Partial Signature (Consumes Nonce)</button>
+                <button class="btn sm ghost" id="btnCopyMuSigPsig" type="button" style="display:none;">Copy Partial Sig</button>
+              </div>
+              <textarea class="textarea mono" id="muSigAllPsigs" rows="2" placeholder="Paste all N cosigner 64-char partial signature hex values, one per line"></textarea>
+              <button class="btn primary" id="btnMuSigAggregate" type="button">Aggregate 64B Schnorr Sig · Verify &amp; Inspect</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collaborative Sub-pane C: Collaborative CoinJoin (BIP-174 PSBT + BIP-69) -->
+        <div class="coop-pane" id="coop-coinjoin">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Collaborative CoinJoin (Equal Outputs · BIP-69)</span>
+                <button class="help-dot" type="button" aria-label="CoinJoin help" data-help="Multiple participants contribute a Native SegWit (P2WPKH) input and a fresh equal-denomination output address into one shared transaction with BIP-69 lexicographical sorting to break input-output linkage.&#10;Loads directly into the BIP-174 PSBT workflow so each participant can sign offline, combine, and broadcast.">?</button>
+              </span>
+              <span class="tag ok">BIP-69 · PSBT</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-top"><span>Equal Mix Denomination (sats)</span></div>
+                <input class="input mono" id="cjEqualSats" value="50000" placeholder="e.g. 50000">
+              </div>
+              <div class="field">
+                <div class="field-top"><span>Target Fee Rate (sat/vB)</span></div>
+                <input class="input mono" id="cjFeeRate" value="2">
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <span>Participants (one per line: txid|vout|sats|input_bc1q|equal_output_addr|optional_change_addr)</span>
+                <button class="btn sm ghost" id="btnCjAddMyUtxo" type="button">+ Add My UTXO</button>
+              </div>
+              <textarea class="textarea mono" id="cjParticipantsInput" rows="4" placeholder="At least 2 participants, pipe-delimited&#10;aaaa...|0|100000|bc1q_in_1|bc1q_mix_out_1|bc1q_chg_1"></textarea>
+            </div>
+            <div class="action-bar">
+              <button class="btn primary" id="btnCjCreate" type="button">Build BIP-69 CoinJoin PSBT</button>
+              <button class="btn" id="btnCjSignMine" type="button">Sign My Input in Active PSBT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: UTXO Coin Control & HD Address Overview -->
+      <div class="tab-pane" id="pane-utxo">
+        <div class="scene-bar" id="utxoSubBar" role="tablist" aria-label="UTXO and Address Views">
+          <button class="scene-pill active" type="button" data-utxo-sub="utxos" id="btnUtxoSubList">UTXO Coin Control</button>
+          <button class="scene-pill" type="button" data-utxo-sub="addrs" id="btnUtxoSubAddrs">HD Addresses</button>
+          <button class="scene-pill" type="button" data-utxo-sub="analytics" id="btnUtxoSubAnalytics">Analytics &amp; SPV</button>
+        </div>
+
+        <div class="sub-pane active" id="utxoSub-utxos">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">UTXO Coin Control &amp; Inscription/Rune Protection</span>
+                <button class="help-dot" id="helpApiUtxo" type="button" aria-label="UTXO endpoint help" data-help="Loading...">?</button>
+                <span class="tag" id="utxoSummaryStrip">Not synced</span>
+              </span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn sm primary" id="btnUseSelectedUtxos" type="button" style="display:none;">Send Selected (0)</button>
+                <button class="btn sm" id="btnSweepUtxos" type="button" title="Consolidate all unfrozen UTXOs into your active address">Consolidate</button>
+                <button class="btn sm" id="btnRefreshUtxo" type="button">Full Account Scan</button>
+              </div>
+            </div>
+            <div class="list" id="utxoList"></div>
+          </div>
+        </div>
+
+        <div class="sub-pane" id="utxoSub-addrs">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">HD Receive &amp; Change Address List</span>
+                <button class="help-dot" type="button" aria-label="HD address list help" data-help="Scans all receive (/0/i) and change (/1/i) addresses using BIP-44 / BIP-49 / BIP-84 / BIP-86 / BIP-48 gap-limit discovery, showing per-slot balance, transaction count, quantum pubkey exposure status, BIP-329 labels, and receive QR codes.">?</button>
+                <span class="tag" id="hdAddrSummaryTag">0 addresses</span>
+              </span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn sm" id="btnExportSingleDesc" type="button">Export Descriptor</button>
+                <button class="btn sm primary" id="btnFullWalletScan" type="button">Rescan</button>
+              </div>
+            </div>
+            <div class="list" id="hdAddrList"></div>
+          </div>
+        </div>
+
+        <div class="sub-pane" id="utxoSub-analytics">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Local SPV 80B Block Header Chain &amp; Proof-of-Work Verification</span>
+                <button class="help-dot" type="button" aria-label="SPV header verification help" data-help="Includes hardcoded trust checkpoints for Mainnet Genesis (#0) and the 4th Halving (#840,000). After fetching 80-byte raw headers, Double-SHA256 and Compact nBits 256-bit difficulty targets are verified offline so blockHash &lt;= target(nBits) for trustless Merkle proof validation.">?</button>
+              </span>
+              <button class="btn sm primary" id="btnSyncSpvTip" type="button">Sync &amp; Verify Tip Header</button>
+            </div>
+            <div class="spv-meta-grid" id="spvTipStatusBar">
+              <div class="pq-kv"><div class="pq-kv-top"><span>Built-in Halving Checkpoint</span><span>#840,000</span></div><div class="pq-kv-val mono" id="spvCpHash">000000000000000000032028...</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Verified Local Chain Tip</span><span id="spvTipHeightTag">Not synced</span></div><div class="pq-kv-val mono" id="spvTipHash">--</div></div>
+            </div>
+            <div class="field-row">
+              <input class="input mono" id="spvManualHeaderInput" placeholder="Offline verify: paste any 160-char Hex (80B) Bitcoin raw block header to check PoW">
+              <button class="btn sm" id="btnVerifySpvHeader" type="button">Verify PoW Offline</button>
+            </div>
+            <div class="field-row" style="padding-top:6px;border-top:1px solid var(--border);">
+              <input class="input mono" id="p2pPeerInput" value="127.0.0.1:8333" placeholder="Direct Bitcoin P2P peer (127.0.0.1:8333 / seed.bitcoin.sipa.be:8333 / xxx.onion:8333)">
+              <button class="btn sm primary" id="btnP2pSyncHeaders" type="button" title="Bypass Esplora/Electrum and connect directly via native Bitcoin P2P (version 70016 + getheaders), verifying PoW per header and saving headers.bin (supports Tor SOCKS5)">Direct P2P Sync</button>
+            </div>
+            <div class="field-row" style="padding-top:6px;border-top:1px solid var(--border);flex-wrap:wrap;align-items:center;">
+              <input class="input mono" id="p2pFilterStartHeight" style="max-width:140px;" placeholder="Start height (e.g. 840000)">
+              <input class="input mono" id="p2pFilterStopHash" placeholder="Stop block hash (blank = verified local tip)">
+              <label class="inline-chk" title="When a compact filter matches, automatically send P2P getdata (MSG_WITNESS_BLOCK), verify PoW &amp; Merkle Root, and extract wallet UTXOs"><input type="checkbox" id="chkP2pAutoFetch" checked> Auto-fetch matched blocks</label>
+              <button class="btn sm" id="btnP2pScanFilters" type="button" title="Query BIP-157 getcfilters from a NODE_COMPACT_FILTERS peer and scan wallet scripts locally with BIP-158 GCS with zero address leakage">Scan BIP-157 Filters</button>
+            </div>
+            <div class="field-row" style="padding-top:4px;">
+              <input class="input mono" id="p2pFetchHashesInput" placeholder="Matched block hashes (comma-separated, up to 16; auto-filled after filter scan)">
+              <button class="btn sm primary" id="btnP2pFetchBlocks" type="button" title="Fetch matched blocks via P2P getdata (MSG_WITNESS_BLOCK), verify Merkle Root locally, and extract wallet UTXOs">Fetch Blocks &amp; UTXOs</button>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="svg-chart-box">
+              <div class="field-top">
+                <span style="font-weight:600;">Balance History / UTXO Distribution</span>
+                <span class="mono" id="balanceChartCaption" style="font-size:11px;color:var(--muted);">Pending scan</span>
+              </div>
+              <div class="scene-bar" id="balHistRangeBar" style="margin:4px 0 6px 0;gap:4px;">
+                <button class="scene-pill active" type="button" data-bal-range="all" style="padding:2px 8px;font-size:11px;">All</button>
+                <button class="scene-pill" type="button" data-bal-range="7d" style="padding:2px 8px;font-size:11px;">7D</button>
+                <button class="scene-pill" type="button" data-bal-range="30d" style="padding:2px 8px;font-size:11px;">30D</button>
+                <button class="scene-pill" type="button" data-bal-range="1y" style="padding:2px 8px;font-size:11px;">1Y</button>
+                <button class="scene-pill" type="button" data-bal-range="utxo" style="padding:2px 8px;font-size:11px;">UTXOs</button>
+              </div>
+              <svg id="balanceChartSvg" viewBox="0 0 360 130" aria-label="Balance distribution chart"></svg>
+            </div>
+            <div class="svg-chart-box">
+              <div class="field-top"><span style="font-weight:600;">Mempool Recommended Fee Rate Tiers</span><span class="mono" id="feeHistCaption" style="font-size:11px;color:var(--muted);">sat/vB</span></div>
+              <svg id="feeHistSvg" viewBox="0 0 360 130" aria-label="Fee rate histogram"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: BTC Address Book -->
+      <div class="tab-pane" id="pane-contacts">
+        <div class="card">
+          <div class="card-head"><span class="card-title">BTC Address Book</span></div>
+          <div class="grid-2">
+            <input class="input" id="cName" placeholder="Contact name">
+            <input class="input" id="cNote" placeholder="Tag (optional, e.g. Cold Vault / Exchange)">
+          </div>
+          <div class="field-row">
+            <input class="input mono" id="cAddr" placeholder="bc1q... / bc1p... / 1... / 3... / sp1q... (Silent Payments supported)">
+            <button class="btn primary" id="btnSaveContact">Add</button>
+          </div>
+          <div class="list" id="contactList"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: BTC Transaction History & Full-Lifecycle Inspector -->
+      <div class="tab-pane" id="pane-history">
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">Transactions · Lifecycle Inspector &amp; Fee Bumping</span>
+              <button class="help-dot" id="helpApiReceipt" type="button" aria-label="Confirmation &amp; inspector help" data-help="Loading...">?</button>
+            </span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn sm" id="btnExportHistoryCsv" type="button" title="Copy standard CSV transaction statement with BIP-329 labels">Export CSV</button>
+              <button class="btn sm ghost" id="btnClearHistory">Clear History</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <input class="input mono" id="manualReceiptTxid" placeholder="Enter 64-char BTC TxID (online lifecycle lookup) or paste RawTx Hex (offline decode)">
+            <button class="btn sm primary" id="btnInspectAnyTx" type="button">Inspect Lifecycle</button>
+            <button class="btn sm" id="btnQueryReceipt" type="button">Check Status</button>
+          </div>
+          <div class="list" id="historyList"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5b: Pro Tools (BIP-322/137 Signing, BIP-329 Labels, WIF Sweep, BIP-85 & Descriptors) -->
+      <div class="tab-pane" id="pane-tools">
+        <div class="scene-bar" id="toolsSubBar" role="tablist" aria-label="Pro Tools">
+          <button class="scene-pill active" type="button" data-tool-sub="msg">Sign / Verify (BIP-322)</button>
+          <button class="scene-pill" type="button" data-tool-sub="labels">BIP-329 Labels</button>
+          <button class="scene-pill" type="button" data-tool-sub="wif">WIF / BIP-38 Sweep</button>
+          <button class="scene-pill" type="button" data-tool-sub="bip85">BIP-85 &amp; Descriptor</button>
+          <button class="scene-pill" type="button" data-tool-sub="health">Vault Audit &amp; Drill</button>
+          <button class="scene-pill" type="button" data-tool-sub="privacy">Privacy (SP / PayJoin / SeedQR)</button>
+          <button class="scene-pill" type="button" data-tool-sub="miniscript">Miniscript / Tapscript</button>
+        </div>
+
+        <!-- Sub-tool 1: BIP-322 Simple (incl. Taproot) + BIP-137 Message Signing & Verification -->
+        <div class="sub-pane active" id="toolSub-msg">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Bitcoin Message Signing &amp; Proof of Ownership</span>
+                <button class="help-dot" type="button" aria-label="BIP-322 help" data-help="Supports BIP-322 Simple (native Taproot bc1p Schnorr, SegWit bc1q, Nested 3...) as well as legacy BIP-137. Used for exchange address verification, OTC proof of reserves, and off-chain authentication. Signing runs 100% offline.">?</button>
+              </span>
+              <span class="tag ok">BIP-322 · BIP-137</span>
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <span>Signature Standard (signs with active address slot private key)</span>
+                <select class="hd-select" id="msgSignStdSelect" style="max-width:210px;height:28px;">
+                  <option value="bip322" selected>BIP-322 Simple (Recommended · incl. Taproot)</option>
+                  <option value="bip137">BIP-137 Legacy (Classic compatibility)</option>
+                </select>
+              </div>
+              <textarea class="textarea" id="msgSignText" rows="3" placeholder="Enter message to prove address ownership (e.g. I own this BTC address - 2026-12-17)"></textarea>
+            </div>
+            <div class="field-row">
+              <button class="btn primary" id="btnDoMsgSign" type="button">Sign with Active Address</button>
+              <button class="btn sm ghost" id="btnCopyMsgSig" type="button">Copy Signature</button>
+            </div>
+            <div class="pq-kv" id="msgSignOutBox" style="display:none;">
+              <div class="pq-kv-top"><span id="msgSignOutMeta">Signature Output</span></div>
+              <div class="pq-kv-val" id="msgSignOutVal">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Offline Signature Verification (Auto-detects BIP-322 / BIP-137)</span>
+              <span class="tag" id="msgVerifyResultTag">Unverified</span>
+            </div>
+            <input class="input mono" id="msgVerifyAddr" placeholder="Signer BTC address (bc1q / bc1p / 3... / 1... / tb1...)">
+            <textarea class="textarea" id="msgVerifyText" rows="2" placeholder="Original message (exact byte-for-byte match)"></textarea>
+            <textarea class="textarea mono" id="msgVerifySig" rows="2" placeholder="Paste Base64 signature"></textarea>
+            <div class="action-bar">
+              <button class="btn primary" id="btnDoMsgVerify" type="button">Verify Signature</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tool 2: BIP-329 Standard Wallet Labels (.jsonl import/export) -->
+        <div class="sub-pane" id="toolSub-labels">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">BIP-329 Wallet Labels</span>
+                <button class="help-dot" type="button" aria-label="BIP-329 help" data-help="Implements the open BIP-329 JSON Lines (.jsonl) standard, 100% interoperable with Sparrow Wallet, Electrum, BlueWallet, and Nunchuk. Attach local labels to transactions (tx), addresses (addr), UTXOs (output), or xpubs, and export frozen UTXOs with spendable:false.">?</button>
+              </span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm" id="btnLabelsImportFile" type="button">Import .jsonl</button>
+                <button class="btn sm primary" id="btnLabelsExportFile" type="button">Export .jsonl</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <select class="select" id="lblNewType">
+                <option value="addr">Address (addr)</option>
+                <option value="tx">Transaction (tx)</option>
+                <option value="output">UTXO (output · txid:vout)</option>
+                <option value="xpub">Extended PubKey (xpub)</option>
+              </select>
+              <input class="input" id="lblNewText" placeholder="Label text (e.g. Exchange Withdrawal / Cold Vault)">
+            </div>
+            <div class="field-row">
+              <input class="input mono" id="lblNewRef" placeholder="Reference (BTC address / TxID / txid:vout)">
+              <button class="btn primary" id="btnLabelAdd" type="button">Save Label</button>
+            </div>
+            <div class="list" id="bip329LabelList"></div>
+          </div>
+        </div>
+
+        <!-- Sub-tool 3: WIF / BIP-38 Paper Wallet Inspect & Sweep -->
+        <div class="sub-pane" id="toolSub-wif">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">WIF / BIP-38 (6P...) Paper Wallet Inspect &amp; Sweep</span>
+                <button class="help-dot" type="button" aria-label="WIF &amp; BIP-38 sweep help" data-help="Supports plaintext WIF (Mainnet 5/K/L, Testnet 9/c) and BIP-38 password-encrypted paper wallets (6P..., Scrypt N=16384 + AES-256). Automatically detects 6P..., derives all 4 address types, sweeps balances into your wallet, and immediately wipes keys via DSecureZero without saving to disk.">?</button>
+              </span>
+              <span class="tag warn">Key Never Saved</span>
+            </div>
+            <input class="input mono" type="password" id="wifSecretInput" placeholder="Paste plaintext WIF (5/K/L/c...) or BIP-38 encrypted key (6P...)">
+            <div class="field" id="wifBip38PassWrap" style="display:none;">
+              <div class="field-top"><span style="color:var(--accent);">BIP-38 encrypted paper wallet (6P...) detected — enter decryption passphrase</span></div>
+              <input class="input" type="password" id="wifBip38PassInput" placeholder="Enter BIP-38 decryption passphrase" autocomplete="off">
+            </div>
+            <div class="field-row">
+              <input class="input mono" id="wifTargetAddrInput" placeholder="Sweep destination address (blank = active wallet address)">
+              <input class="input mono" id="wifFeeRateInput" placeholder="Fee sat/vB" style="max-width:110px;">
+            </div>
+            <div class="action-bar">
+              <button class="btn" id="btnWifInspect" type="button">Derive 4 Address Types</button>
+              <button class="btn" id="btnWifSweepPreview" type="button">Sweep &amp; Inspect</button>
+              <button class="btn primary" id="btnWifSweepBroadcast" type="button">Sweep &amp; Broadcast</button>
+            </div>
+            <div id="wifInspectBox" style="display:none;flex-direction:column;gap:6px;">
+              <div class="pq-kv"><div class="pq-kv-top"><span>Native SegWit (P2WPKH)</span></div><div class="pq-kv-val" id="wifAddrWpk">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Taproot (P2TR)</span></div><div class="pq-kv-val" id="wifAddrTr">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Nested SegWit (P2SH-P2WPKH)</span></div><div class="pq-kv-val" id="wifAddrSh">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Legacy (P2PKH)</span></div><div class="pq-kv-val" id="wifAddrPkh">--</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tool 4: BIP-85 Child Mnemonics + BIP-380 Single-Sig Output Descriptor Export -->
+        <div class="sub-pane" id="toolSub-bip85">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">BIP-380 Single-Sig Output Descriptor &amp; Watch-Only Export</span>
+                <button class="help-dot" type="button" aria-label="BIP-380 descriptor help" data-help="Exports a BIP-380 / BIP-389 single-sig output descriptor with 8-char checksum (wpkh / tr / sh(wpkh) / pkh) plus SLIP-132 extended public key (zpub / ypub / xpub). Public key material only — import into another BTCWit Wallet or Sparrow instance as a Watch-Only wallet.">?</button>
+              </span>
+              <button class="btn sm primary" id="btnToolExportDesc" type="button">Export Active Descriptor</button>
+            </div>
+            <div id="singleDescResultBox" style="display:none;flex-direction:column;gap:8px;">
+              <div class="pq-kv">
+                <div class="pq-kv-top">
+                  <span id="singleDescOriginLbl">BIP-380 Multipath Descriptor (&lt;0;1&gt;/*)</span>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn sm ghost" id="btnCopySingleDesc" type="button">Copy</button>
+                    <button class="btn sm ghost" id="btnQrSingleDesc" type="button">QR</button>
+                  </div>
+                </div>
+                <div class="pq-kv-val" id="singleDescVal">--</div>
+              </div>
+              <div class="pq-kv">
+                <div class="pq-kv-top">
+                  <span>SLIP-132 Extended Public Key (zpub / ypub / xpub)</span>
+                  <button class="btn sm ghost" id="btnCopySingleXpub" type="button">Copy</button>
+                </div>
+                <div class="pq-kv-val" id="singleXpubVal">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">BIP-85 Deterministic Child Mnemonic Derivation</span>
+                <button class="help-dot" type="button" aria-label="BIP-85 help" data-help="Derives independent child mnemonics deterministically along m/83696968'/39'/0'/{12|24}'/{index}' (great for mobile hot wallets or family accounts). Compromising a child seed never reveals the master seed, while the master seed can always recreate every child wallet.">?</button>
+              </span>
+              <span class="tag ok">BIP-85 · One-Way Isolation</span>
+            </div>
+            <div class="field-row">
+              <select class="select" id="bip85WordCount" style="max-width:120px;">
+                <option value="12" selected>12 Words</option>
+                <option value="24">24 Words</option>
+              </select>
+              <input class="input mono" id="bip85IndexInput" type="number" min="0" value="0" placeholder="Child Index (0, 1, 2...)">
+              <button class="btn primary" id="btnBip85Derive" type="button">Derive Child Seed</button>
+            </div>
+            <div id="bip85ResultBox" style="display:none;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="mono" style="font-size:11.5px;color:var(--muted);" id="bip85PathVal">m/83696968'/39'/0'/12'/0'</span>
+                <button class="btn sm ghost" id="btnBip85ToggleReveal" type="button">Reveal Child Seed</button>
+              </div>
+              <div class="word-grid masked" id="bip85WordGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tool 5: One-Click Vault Health Check, Offline Seed Backup Drill & BIP-38 Paper Export -->
+        <div class="sub-pane" id="toolSub-health">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Private Key &amp; Vault Health Check</span>
+                <button class="help-dot" type="button" aria-label="Vault health check help" data-help="100% offline: decrypts the active wallet from OS secure storage in native memory, re-derives BIP-84/86 addresses, BIP-380 descriptor checksum, and post-quantum fingerprints (ML-DSA-65 / SLH-DSA / X-Wing), verifies consistency, and wipes memory with DSecureZero.">?</button>
+              </span>
+              <button class="btn sm primary" id="btnRunHealthCheck" type="button">Run Health Check</button>
+            </div>
+            <div id="healthReportBox" style="display:none;flex-direction:column;gap:8px;">
+              <div class="health-grid">
+                <div class="health-item"><span>Vault Key Decryption</span><span class="tag" id="hcSecretTag">--</span></div>
+                <div class="health-item"><span>Derived Address Match</span><span class="tag" id="hcAddrTag">--</span></div>
+                <div class="health-item"><span>Descriptor Checksum</span><span class="tag" id="hcDescTag">--</span></div>
+                <div class="health-item"><span>PQC Fingerprint Match</span><span class="tag" id="hcPqcTag">--</span></div>
+              </div>
+              <div class="pq-kv">
+                <div class="pq-kv-top"><span id="hcMetaLine">Health Summary</span><span class="mono" id="hcMasterFp">--</span></div>
+                <div class="pq-kv-val" id="hcSummaryText">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Offline Paper Backup Verification Drill</span>
+                <button class="help-dot" type="button" aria-label="Backup drill help" data-help="Periodically verify your paper or steel seed backup (and optional 25th-word passphrase): never saves or overwrites your wallet — derives in native memory to compare against your active hot, Watch-Only, or multisig wallet, then immediately clears inputs and memory.">?</button>
+              </span>
+              <span class="tag ok">Zero-Disk · Wiped After Check</span>
+            </div>
+            <div class="field-row">
+              <input class="input mono" type="password" id="drillMnemonicInput" placeholder="Enter your 12- or 24-word English backup mnemonic (masked by default)" autocomplete="off">
+              <button class="btn sm ghost" id="btnToggleDrillMask" type="button">Show</button>
+            </div>
+            <div class="field-row">
+              <input class="input" type="password" id="drillPassphraseInput" placeholder="Optional: BIP-39 25th-word passphrase (leave blank if none)" autocomplete="off">
+              <button class="btn primary" id="btnRunBackupDrill" type="button">Verify Backup Match</button>
+            </div>
+            <div class="pq-kv" id="drillResultBox" style="display:none;">
+              <div class="pq-kv-top"><span id="drillResultTitle">Drill Result</span><span class="mono" id="drillResultFp">--</span></div>
+              <div class="pq-kv-val" id="drillResultMsg">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Export BIP-38 Encrypted Paper Key (6P...)</span>
+                <button class="help-dot" type="button" aria-label="BIP-38 export help" data-help="Encrypts the active address slot private key using Scrypt (N=16384, r=8, p=8) + AES-256 into a standard 6P... BIP-38 string for theft-resistant paper backups. Can be decrypted and swept anytime via WIF / BIP-38 Sweep.">?</button>
+              </span>
+              <span class="tag">Scrypt + AES-256</span>
+            </div>
+            <div class="field-row">
+              <input class="input" type="password" id="bip38ExportPassInput" placeholder="Set BIP-38 encryption passphrase (min 4 chars — do not forget)" autocomplete="off">
+              <button class="btn primary" id="btnExportBip38" type="button">Encrypt Active Slot Key</button>
+            </div>
+            <div class="pq-kv" id="bip38ExportBox" style="display:none;">
+              <div class="pq-kv-top">
+                <span id="bip38ExportMeta">BIP-38 Ciphertext</span>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn sm ghost" id="btnBip38ToggleMask" type="button">Show</button>
+                  <button class="btn sm ghost" id="btnBip38Copy" type="button">Safe Copy (45s)</button>
+                  <button class="btn sm ghost" id="btnBip38Qr" type="button">QR</button>
+                </div>
+              </div>
+              <div class="pq-kv-val" id="bip38ExportVal">••••••••••••••••••••</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tool 6: BIP-352 Silent Payments & SeedQR / Compact SeedQR -->
+        <div class="sub-pane" id="toolSub-privacy">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">BIP-352 Silent Payments (sp1q...)</span>
+                <button class="help-dot" type="button" aria-label="BIP-352 help" data-help="BIP-352 Silent Payments lets you publish a single static sp1q... (testnet tsp1q...) payment code. Each sender performs ECDH with their input private key and your scan pubkey to derive a globally unique one-time Taproot (bc1p...) output on-chain — zero reuse, zero linkability.">?</button>
+              </span>
+              <button class="btn sm primary" id="btnLoadSilentPayment" type="button">Get My sp1q Address</button>
+            </div>
+            <div class="pq-kv" id="spMyInfoBox" style="display:none;">
+              <div class="pq-kv-top">
+                <span id="spMyPath">m/352'/0'/0'/{0',1'}/0</span>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn sm ghost" id="btnCopySpAddr" type="button">Copy sp Address</button>
+                  <button class="btn sm ghost" id="btnQrSpAddr" type="button">Receive QR</button>
+                </div>
+              </div>
+              <div class="pq-kv-val mono" id="spMyAddress" style="word-break:break-all;">--</div>
+            </div>
+            <div class="field" style="padding-top:6px;border-top:1px solid var(--border);">
+              <div class="field-top"><span>Derive a one-time Taproot output address for a recipient BIP-352 code (sp1q... / tsp1q...)</span></div>
+              <input class="input mono" id="spTargetAddrInput" placeholder="Paste recipient sp1q... or tsp1q... Silent Payment code">
+              <div class="field-row">
+                <input class="input mono" id="spInputTxid" placeholder="Your input 64-char UTXO TxID (blank = auto-pick first available UTXO)">
+                <input class="input mono" id="spInputVout" style="max-width:85px;" value="0" placeholder="Vout">
+                <button class="btn sm primary" id="btnDeriveSpOut" type="button">Derive One-Time bc1p</button>
+              </div>
+              <div class="pq-kv" id="spDerivedOutBox" style="display:none;">
+                <div class="pq-kv-top">
+                  <span>One-Time Taproot Output Address</span>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn sm ghost" id="btnCopySpDerived" type="button">Copy</button>
+                    <button class="btn sm primary" id="btnUseSpDerived" type="button">Use in Send</button>
+                  </div>
+                </div>
+                <div class="pq-kv-val mono" id="spDerivedTaprootAddr">--</div>
+              </div>
+            </div>
+            <div class="field" style="padding-top:6px;border-top:1px solid var(--border);">
+              <div class="field-top"><span>BIP-352 Silent Payment Scanner (offline scan using b_scan private key to detect incoming Taproot outputs &amp; spend tweak)</span></div>
+              <div class="field-row">
+                <input class="input mono" id="spScanRawTxInput" placeholder="Paste RawTx Hex to scan (with P2WPKH inputs and candidate Taproot outputs)">
+                <button class="btn sm" id="btnSpScanTx" type="button">Scan Silent Outputs</button>
+              </div>
+              <div class="pq-kv" id="spScanResultBox" style="display:none;">
+                <div class="pq-kv-top"><span id="spScanResultMeta">Scan Results</span></div>
+                <div class="pq-kv-val mono" id="spScanResultVal" style="word-break:break-all;">--</div>
+                <div id="spScanMatchActions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+              </div>
+              <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px;">
+                <div class="field-top"><span>Direct BIP-352 Silent Spend (computes d = (b_spend + t_k) mod n in constant-time native memory &amp; signs BIP-340 Schnorr)</span></div>
+                <div class="field-row">
+                  <input class="input mono" id="spSpendTxid" placeholder="Silent payment TxID (64-char hex)">
+                  <input class="input mono" id="spSpendVout" style="max-width:78px;" value="0" placeholder="Vout">
+                  <input class="input mono" id="spSpendValueSats" style="max-width:130px;" placeholder="Amount (sats)">
+                </div>
+                <div class="field-row">
+                  <input class="input mono" id="spSpendTweakHex" placeholder="Scanned tweak scalar t_k (64-char hex)">
+                  <input class="input mono" id="spSpendExpectedAddr" placeholder="Expected silent bc1p address (optional verification)">
+                </div>
+                <div class="field-row">
+                  <input class="input mono" id="spSpendToAddr" placeholder="Destination BTC address (bc1q / bc1p / 1... / 3...)">
+                  <input class="input mono" id="spSpendFeeRate" style="max-width:105px;" value="2" placeholder="Fee sat/vB">
+                  <button class="btn sm primary" id="btnSpSpendSign" type="button">Sign Spend Offline</button>
+                </div>
+                <div class="pq-kv" id="spSpendOutBox" style="display:none;">
+                  <div class="pq-kv-top">
+                    <span id="spSpendOutMeta">Signed Silent Spend Transaction</span>
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn sm ghost" id="btnCopySpSpendRaw" type="button">Copy RawHex</button>
+                      <button class="btn sm primary" id="btnBroadcastSpSpend" type="button">Broadcast</button>
+                    </div>
+                  </div>
+                  <div class="pq-kv-val mono" id="spSpendOutRaw" style="word-break:break-all;">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">BIP-78 / BIP-77 PayJoin (v1 Sync · v2 OHTTP Async)</span>
+                <button class="help-dot" type="button" aria-label="BIP-78/77 PayJoin help" data-help="Supports BIP-78 PayJoin v1 and BIP-77 Async PayJoin v2 (built-in RFC 9458 OHTTP + RFC 9180 HPKE-X25519-ChaCha20Poly1305 encrypted relay so sender and receiver need not be online simultaneously). Enforces 13 anti-theft checks (change protection, input preservation, fee caps, no redirects, and .onion Tor support).">?</button>
+              </span>
+              <span class="tag ok">BIP-78 · BIP-77 OHTTP</span>
+            </div>
+            <div class="field">
+              <div class="field-top"><span>Parse or send to a BIP-78 PayJoin URI (prepare your signed Fallback PSBT on the PSBT / Multisig tab first)</span></div>
+              <div class="field-row">
+                <input class="input mono" id="pjUriInput" placeholder="bitcoin:bc1q...?amount=0.001&amp;pj=https://example.com/pj">
+                <button class="btn sm" id="btnPjParse" type="button">Parse URI</button>
+              </div>
+              <div class="field-row" style="flex-wrap:wrap;align-items:center;">
+                <label class="inline-chk"><input type="checkbox" id="chkPjBroadcast"> Broadcast immediately after verification &amp; re-signing</label>
+                <button class="btn sm primary" id="btnPjSend" type="button">Send PayJoin (Protected)</button>
+                <button class="btn sm" id="btnPjReceiveProposal" type="button" title="As receiver, inject your wallet's first available UTXO into the Fallback PSBT on the PSBT tab and sign a Proposal PSBT">Generate Receiver Proposal</button>
+              </div>
+            </div>
+            <div class="field" style="padding-top:6px;border-top:1px solid var(--border);">
+              <div class="field-top"><span>Generate My BIP-78 Receive URI (for PayJoin-compatible sender wallets)</span></div>
+              <div class="field-row">
+                <input class="input mono" id="pjEndpointBuildInput" placeholder="PayJoin endpoint URL (https://... or http://xxx.onion/...)">
+                <input class="input mono" id="pjAmountBuildInput" style="max-width:120px;" placeholder="Amount (sats, opt)">
+                <button class="btn sm" id="btnPjBuildUri" type="button">Build URI</button>
+              </div>
+              <div class="pq-kv" id="pjPreviewBox" style="display:none;">
+                <div class="pq-kv-top">
+                  <span id="pjPreviewMeta">BIP-78 PayJoin URI</span>
+                  <button class="btn sm ghost" id="btnCopyPjUri" type="button">Copy URI</button>
+                </div>
+                <div class="pq-kv-val mono" id="pjPreviewVal" style="word-break:break-all;">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">SeedQR / Compact SeedQR (SeedSigner · Passport · Krux)</span>
+                <button class="help-dot" type="button" aria-label="SeedQR help" data-help="Encodes 12/24-word BIP-39 mnemonics as 48/96-digit numeric indices (Standard SeedQR) or 16/32-byte raw entropy (Compact SeedQR) for compact printable QR codes compatible with SeedSigner, Foundation Passport, and Krux — or decode offline to restore.">?</button>
+              </span>
+              <span class="tag">Standard · Compact</span>
+            </div>
+            <div class="field-row" style="flex-wrap:wrap;">
+              <button class="btn sm primary" id="btnExportSeedQrStd" type="button">Export Standard SeedQR (Digits)</button>
+              <button class="btn sm" id="btnExportSeedQrCmp" type="button">Export Compact SeedQR (Binary)</button>
+            </div>
+            <div class="pq-kv" id="seedQrBox" style="display:none;">
+              <div class="pq-kv-top">
+                <span id="seedQrMeta">SeedQR (masked by default)</span>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn sm ghost" id="btnSeedQrToggleMask" type="button">Show</button>
+                  <button class="btn sm ghost" id="btnSeedQrCopy" type="button">Safe Copy (45s)</button>
+                  <button class="btn sm primary" id="btnSeedQrShowQr" type="button">Show QR</button>
+                </div>
+              </div>
+              <div class="pq-kv-val mono" id="seedQrVal">••••••••••••••••••••••••••••••••</div>
+            </div>
+            <div class="field" style="padding-top:6px;border-top:1px solid var(--border);">
+              <div class="field-top"><span>Decode Standard SeedQR (48/96 digits) or Compact SeedQR (32/64-char Hex)</span></div>
+              <div class="field-row">
+                <input class="input mono" type="password" id="seedQrDecodeInput" placeholder="Enter or paste SeedQR payload (48/96 digits or 32/64-char hex)" autocomplete="off">
+                <button class="btn sm primary" id="btnDecodeSeedQr" type="button">Decode &amp; Import Offline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tool 7: Miniscript Policy Compiler & BIP-341/342 Multi-Leaf Tapscript Tree -->
+        <div class="sub-pane" id="toolSub-miniscript">
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">Miniscript Policy Compiler (Inheritance Vault · Degrading Multisig)</span>
+                <button class="help-dot" type="button" aria-label="Miniscript help" data-help="Full BIP-380/388 recursive-descent Miniscript compiler (pk / pkh / older / after / sha256 / hash256 / ripemd160 / hash160 / and_v / and_b / and_n / andor / or_b / or_c / or_d / or_i / thresh / multi / multi_a plus all wrappers a:/s:/c:/d:/v:/j:/n:/t:/l:/u:). One-click inheritance vaults, 2-of-3 degrading to 1-of-3 multisig, and exact P2WSH / Tapscript bytecode.">?</button>
+              </span>
+              <span class="tag ok">BIP-380 · BIP-342</span>
+            </div>
+            <div class="field-row" style="flex-wrap:wrap;align-items:center;">
+              <button class="btn sm" id="btnMsPresetInherit" type="button">Inheritance Preset (1-Year Delay)</button>
+              <button class="btn sm" id="btnMsPresetDegrade" type="button">2-of-3 → 1-of-3 Degrading Preset</button>
+              <label class="inline-chk"><input type="checkbox" id="chkMsTapscript"> Tapscript Mode (32B X-only / multi_a)</label>
+            </div>
+            <div class="field">
+              <textarea class="textarea mono" id="msExprInput" rows="3" placeholder="Enter Miniscript expression, e.g. or_d(pk(0279be...),and_v(v:pk(02c604...),older(52560)))"></textarea>
+              <div class="field-row">
+                <button class="btn sm primary" id="btnMsCompile" type="button">Compile &amp; Analyze</button>
+                <button class="btn sm" id="btnMsSaveWallet" type="button" title="Save this Miniscript policy as a first-class wallet in the sidebar with balance scanning, UTXOs &amp; history charts">Save as Policy Wallet</button>
+                <button class="btn sm ghost" id="btnCopyMsAddr" type="button" style="display:none;">Copy Address / LeafHash</button>
+              </div>
+            </div>
+            <div id="msResultBox" style="display:none;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+              <div class="pq-kv"><div class="pq-kv-top"><span id="msOutAddrLabel">P2WSH Policy Address</span><span class="tag ok" id="msOutStatsTag">--</span></div><div class="pq-kv-val mono" id="msOutAddr" style="word-break:break-all;">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Policy Spending Paths</span></div><div class="pq-kv-val" id="msOutSummary">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Disassembled Bitcoin Script ASM</span></div><div class="pq-kv-val mono" id="msOutAsm" style="word-break:break-all;">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>Script Hex</span></div><div class="pq-kv-val mono" id="msOutHex" style="word-break:break-all;">--</div></div>
+              <details class="adv" id="msP2wshSpendDetails">
+                <summary>BIP-143 P2WSH Miniscript Automatic Witness Satisfaction &amp; Offline Signing (Inheritance / Degrading / HTLC)</summary>
+                <div class="adv-body" style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="field-row">
+                    <input class="input mono" id="msP2wshTxid" placeholder="Funding UTXO 64-char TxID at P2WSH policy address">
+                    <input class="input mono" id="msP2wshVout" style="max-width:78px;" value="0" placeholder="Vout">
+                    <input class="input mono" id="msP2wshValSats" style="max-width:130px;" placeholder="Amount (sats)">
+                  </div>
+                  <div class="field-row">
+                    <input class="input mono" id="msP2wshToAddr" placeholder="Destination address (bc1q... / bc1p... / tb1...)">
+                    <input class="input mono" id="msP2wshFeeSats" style="max-width:110px;" value="600" placeholder="Fee sats">
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><div class="field-top"><span>nSequence (for older(N), set &gt;= N e.g. 52560)</span></div><input class="input mono" id="msP2wshSeq" value="4294967293" placeholder="0xFFFFFFFD"></div>
+                    <div class="field"><div class="field-top"><span>nLockTime (for after(N), set &gt;= N)</span></div><input class="input mono" id="msP2wshLock" value="0" placeholder="0"></div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><div class="field-top"><span>Extra Cosigner / Heir Key (WIF or 64-char Hex, optional)</span></div><input class="input mono" type="password" id="msP2wshExtraKeys" placeholder="Blank = auto-try first 4 slots of active HD wallet" autocomplete="off"></div>
+                    <div class="field"><div class="field-top"><span>Hashlock 32B Preimage Hex (sha256/hash160, optional)</span></div><input class="input mono" id="msP2wshPreimage" placeholder="64-char hex preimage (optional)"></div>
+                  </div>
+                  <div class="field-row">
+                    <button class="btn sm primary" id="btnMsP2wshSpendSign" type="button">Satisfy Witness &amp; Sign Offline</button>
+                    <button class="btn sm" id="btnMsP2wshBroadcast" type="button" style="display:none;">Broadcast Signed P2WSH Tx</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="title-help">
+                <span class="card-title">BIP-341 / BIP-342 Multi-Leaf Tapscript Merkle Tree Builder</span>
+                <button class="help-dot" type="button" aria-label="Multi-leaf Tapscript help" data-help="Builds a BIP-341 lexicographically sorted Merkle tree from 1–8 Miniscript Tapscript leaves and TapTweaks the internal X-only key, outputting a bc1p... Taproot address and exact Control Block per leaf. Spending reveals only the chosen leaf while keeping all other recovery paths private on-chain.">?</button>
+              </span>
+              <button class="btn sm" id="btnMsFillTapDemo" type="button">Load Dual-Path Example</button>
+            </div>
+            <div class="field">
+              <div class="field-top"><span>Internal X-only PubKey (64-char Hex; blank = active wallet Taproot key or BIP-341 NUMS point)</span></div>
+              <input class="input mono" id="msTapInternalKey" placeholder="Blank = derive from active wallet or NUMS point (50929b74...)">
+            </div>
+            <div class="field">
+              <div class="field-top"><span>Tapscript Leaves (one per line, format: Label|Miniscript, max 8 leaves)</span></div>
+              <textarea class="textarea mono" id="msTapLeavesInput" rows="4" placeholder="Daily Single-Sig|pk(79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)&#10;Inheritance Recovery|and_v(v:pk(c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),older(52560))"></textarea>
+              <div class="field-row">
+                <button class="btn sm primary" id="btnMsBuildTapTree" type="button">Build Taproot Tree</button>
+                <button class="btn sm" id="btnMsTapSaveWallet" type="button" title="Save this multi-leaf BIP-341 Tapscript tree as a first-class policy vault wallet in the sidebar">Save as Tapscript Wallet</button>
+                <button class="btn sm ghost" id="btnCopyMsTapAddr" type="button" style="display:none;">Copy bc1p Address</button>
+              </div>
+            </div>
+            <div id="msTapTreeBox" style="display:none;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+              <div class="pq-kv"><div class="pq-kv-top"><span>Taproot Multi-Leaf Output Address (bc1p/tb1p)</span><span class="tag ok" id="msTapLeafCountTag">--</span></div><div class="pq-kv-val mono" id="msTapOutAddr" style="word-break:break-all;">--</div></div>
+              <div class="pq-kv"><div class="pq-kv-top"><span>BIP-341 Merkle Root</span></div><div class="pq-kv-val mono" id="msTapOutRoot" style="word-break:break-all;">--</div></div>
+              <div class="list" id="msTapLeafList"></div>
+              <details class="adv" id="msTapSpendDetails">
+                <summary>BIP-342 Tapscript Leaf-Path Offline Spend Signing (build inspectable SegWit v1 tx with active key)</summary>
+                <div class="adv-body" style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="grid-2">
+                    <div class="field"><div class="field-top"><span>Leaf Index (0-based)</span></div><input class="input mono" id="msSpendLeafIdx" value="0" placeholder="0"></div>
+                    <div class="field"><div class="field-top"><span>Signer Slot Index (BIP-86 #i)</span></div><input class="input mono" id="msSpendSlotIdx" value="0" placeholder="0"></div>
+                  </div>
+                  <div class="field-row">
+                    <input class="input mono" id="msSpendTxid" placeholder="Funding Taproot UTXO 64-char TxID">
+                    <input class="input mono" id="msSpendVout" style="max-width:78px;" value="0" placeholder="Vout">
+                    <input class="input mono" id="msSpendValSats" style="max-width:130px;" placeholder="Amount (sats)">
+                  </div>
+                  <div class="field-row">
+                    <input class="input mono" id="msSpendToAddr" placeholder="Destination address (bc1q... / bc1p... / tb1...)">
+                    <input class="input mono" id="msSpendFeeSats" style="max-width:110px;" value="600" placeholder="Fee sats">
+                  </div>
+                  <div class="field-row" style="flex-wrap:wrap;">
+                    <input class="input mono" id="msSpendSeq" style="max-width:160px;" value="4294967293" placeholder="nSequence (CSV blocks)">
+                    <button class="btn sm primary" id="btnMsTapSpend" type="button">Sign Tapscript Leaf Offline</button>
+                    <button class="btn sm" id="btnMsTapCreatePsbt" type="button" title="Build standard BIP-371 Tapscript PSBT (with TAP_LEAF_SCRIPT / TAP_MERKLE_ROOT) for multi-party multi_a signing">Build BIP-371 PSBT</button>
+                    <button class="btn sm" id="btnMsTapSignPsbt" type="button" title="Sign BIP-371 Tapscript PSBT on the PSBT tab with active BIP-86 key (appends TAP_SCRIPT_SIG 0x14)">Sign BIP-371 PSBT</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Post-Quantum Security Center -->
+      <div class="tab-pane" id="pane-pqc">
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">.btcwitvault Post-Quantum Hybrid Backup</span>
+              <button class="help-dot" type="button" aria-label=".btcwitvault help" data-help="Encrypts mnemonics with X25519 + ML-KEM-768 (X-Wing) hybrid KEM, Argon2id (64 MiB), and AES-256-GCM-SIV, signed with ML-DSA-65 or SLH-DSA-128s. Import verifies the post-quantum signature before decrypting — any 1-byte tampering is rejected.">?</button>
+            </span>
+            <span class="tag ok">X-Wing · Argon2id</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-top"><span>Backup Passphrase (min 8 chars)</span></div>
+              <input class="input" type="password" id="pqcVaultPass" placeholder="Enter backup encryption / decryption passphrase">
+            </div>
+            <div class="field">
+              <div class="field-top"><span>Outer Post-Quantum Signature Algorithm</span></div>
+              <select class="hd-select" id="pqcVaultSigAlg" style="height:36px;">
+                <option value="ML-DSA-65">ML-DSA-65 (FIPS 204 · Recommended)</option>
+                <option value="SLH-DSA-SHAKE-128s">SLH-DSA-128s (FIPS 205 · Stateless Hash-Based)</option>
+              </select>
+            </div>
+          </div>
+          <details class="adv">
+            <summary>Cross-Device Public-Key Encryption Mode (optional: recipient X-Wing 1216B PubKey Hex)</summary>
+            <div class="adv-body">
+              <input class="input mono" id="pqcRecipientEkHex" placeholder="Leave blank for passphrase mode; paste 2432-char hex to encrypt to target device">
+            </div>
+          </details>
+          <div class="action-bar">
+            <button class="btn primary" id="btnPqcExportVault" type="button">Export .btcwitvault</button>
+            <button class="btn" id="btnPqcImportVault" type="button">Import .btcwitvault</button>
+            <button class="btn" id="btnPqcVaultBbqrExport" type="button" title="Split post-quantum encrypted .btcwitvault into animated BBQr frames for air-gapped cloning without USB drives">BBQr Air-Gap Clone</button>
+            <button class="btn ghost" id="btnPqcVaultBbqrImport" type="button" title="Scan or paste BBQr / BC-UR frames exported from another cold machine to restore wallet">Scan / Restore Clone</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">Local Argon2id Vault Lock</span>
+              <button class="help-dot" type="button" aria-label="Local vault lock help" data-help="Adds an independent Argon2id + AES-256-GCM-SIV passphrase envelope on top of OS secure storage (DPAPI / Keychain). When locked, native memory is zeroed immediately and all signing and backup actions are refused until unlocked.">?</button>
+            </span>
+            <span class="tag" id="pqcLockStateTag">Disabled</span>
+          </div>
+          <div class="field-row">
+            <input class="input" type="password" id="pqcLocalLockPass" placeholder="Local vault passphrase (min 6 chars)">
+            <button class="btn sm primary" id="btnPqcLockEnable" type="button">Enable Lock</button>
+            <button class="btn sm" id="btnPqcLockNow" type="button" style="display:none;">Lock Now</button>
+            <button class="btn sm ghost" id="btnPqcLockDisable" type="button" style="display:none;">Disable Lock</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="title-help">
+              <span class="card-title">Post-Quantum Identity Suite</span>
+              <button class="help-dot" type="button" aria-label="Post-quantum derivation help" data-help="Deterministically derives a full post-quantum key suite (ML-DSA-65 / SLH-DSA-128s / X-Wing) from your BIP-39 mnemonic via SHAKE-256 domain separation — completely orthogonal to BIP-32/84/86 and 100% recoverable across devices.">?</button>
+            </span>
+            <button class="btn sm" id="btnPqcRefreshBundle" type="button">Refresh Derivation</button>
+          </div>
+          <div class="pq-kv">
+            <div class="pq-kv-top"><span id="pqcMlPath">ML-DSA-65 (FIPS 204)</span><span>pk 1952B · sig 3309B</span></div>
+            <div class="pq-kv-val" id="pqcMlFp">--</div>
+            <div class="pq-kv-top" style="margin-top:4px;">
+              <span class="title-help">
+                <span>BIP-360 P2QRH Preview Address</span>
+                <button class="help-dot" type="button" aria-label="BIP-360 help" data-help="Witness v2 post-quantum preview address. BIP-360 is not yet active on Bitcoin Mainnet — for forward-looking preview only; do not send funds here.">?</button>
+              </span>
+            </div>
+            <div class="pq-kv-val" id="pqcBip360Addr">--</div>
+          </div>
+          <div class="pq-kv">
+            <div class="pq-kv-top"><span id="pqcSlhPath">SLH-DSA-SHAKE-128s (FIPS 205 · Hash-Based)</span><span>pk 32B · sig 7856B</span></div>
+            <div class="pq-kv-val" id="pqcSlhFp">--</div>
+          </div>
+          <div class="pq-kv">
+            <div class="pq-kv-top">
+              <span id="pqcXwPath">X-Wing KEM (X25519 + ML-KEM-768)</span>
+              <button class="btn sm ghost" id="btnCopyXWingEk" type="button">Copy 1216B PubKey</button>
+            </div>
+            <div class="pq-kv-val" id="pqcXwFp">--</div>
+          </div>
+          <div class="field-row">
+            <select class="hd-select" id="pqcSignScheme" style="flex:0 0 220px;height:36px;">
+              <option value="Hybrid-ECDSA-ML-DSA-65">Hybrid (ECDSA + ML-DSA-65)</option>
+              <option value="Hybrid-ECDSA-SLH-DSA-128s">Hybrid (ECDSA + SLH-DSA-128s)</option>
+              <option value="ML-DSA-65">Pure ML-DSA-65</option>
+              <option value="SLH-DSA-SHAKE-128s">Pure SLH-DSA-128s</option>
+            </select>
+            <input class="input" id="pqcSignMsg" value="BTCWit Wallet Post-Quantum Hybrid Self-Check" placeholder="Test message to sign">
+            <button class="btn sm primary" id="btnPqcSignTest" type="button">Sign &amp; Verify</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right on-demand result inspector drawer -->
+  <aside class="drawer" id="inspectorDrawer">
+    <div class="drawer-hdr">
+      <span>Transaction &amp; Signing Output</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn sm ghost" id="btnCopyRaw">Copy JSON</button>
+        <button class="icon-btn" id="btnCloseDrawer" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="status-box" id="inspectorStatus">Ready</div>
+      <div id="inspectorCards" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <details>
+        <summary style="font-size:11.5px;color:var(--muted);cursor:pointer;">Raw Response JSON</summary>
+        <pre class="raw-pre" id="txOutput" style="margin-top:8px;">{}</pre>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal 1: Create / Import BTC Wallet -->
+<div class="modal-mask" id="walletModal">
+  <div class="modal-card wallet-modal-card">
+    <div class="modal-hdr">
+      <div class="modal-hdr-left">
+        <span id="walletModalTitle">Create BTC Wallet</span>
+        <div class="seg-tabs hdr-tabs">
+          <button class="seg-tab active" id="tabModeCreate" type="button">New Wallet</button>
+          <button class="seg-tab" id="tabModeMultisig" type="button">Multisig</button>
+          <button class="seg-tab" id="tabModeWatch" type="button">Watch-Only</button>
+          <button class="seg-tab" id="tabModeImport" type="button">Import</button>
+        </div>
+      </div>
+      <button class="icon-btn" data-close="walletModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="wallet-cfg-row">
+        <div class="field">
+          <div class="field-top"><span>Wallet Name</span></div>
+          <input class="input" id="wName" placeholder="e.g. Main Cold Vault">
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <span class="title-help">
+              <span>Network</span>
+              <button class="help-dot" type="button" aria-label="Network help" data-help="Mainnet (bc1q / bc1p): Real Bitcoin network.&#10;Testnet (tb1q / tb1p): For testing only; testnet coins have no real value.&#10;&#10;Switching updates the active network and derived preview below; the same mnemonic works on both Mainnet and Testnet.">?</button>
+            </span>
+          </div>
+          <div class="seg-tabs" role="radiogroup" aria-label="Select Mainnet or Testnet">
+            <button class="seg-tab active" id="btnModalNetMain" type="button">Mainnet</button>
+            <button class="seg-tab" id="btnModalNetTest" type="button">Testnet</button>
+          </div>
+        </div>
+        <div class="field" id="addrPrefField">
+          <div class="field-top">
+            <span class="title-help">
+              <span>Default Address Type</span>
+              <button class="help-dot" type="button" aria-label="Address type help" data-help="• SegWit (bc1q / tb1q · BIP-84 · Recommended): Native SegWit with near-100% compatibility, low fees, and hidden pubkey until first spend.&#10;• Taproot (bc1p / tb1p · BIP-86 · Schnorr): Latest standard, cheapest multi-input spends, supports Ordinals/Runes.&#10;• Nested (3... / 2... · BIP-49): Wrapped SegWit for legacy compatibility with fee discount.&#10;• Legacy (1... / m,n... · BIP-44): Original format supported everywhere, highest fees.&#10;&#10;All 4 address types are derived from the same seed and can be switched anytime.">?</button>
+            </span>
+          </div>
+          <div class="seg-tabs" role="radiogroup" aria-label="Default BTC Address Type" style="flex-wrap:wrap;">
+            <button class="seg-tab active addr-active" id="prefSegwitBtn" type="button" data-addr-pref="segwit">
+              <span id="prefSegwitTitle">SegWit (bc1q)</span>
+            </button>
+            <button class="seg-tab" id="prefTaprootBtn" type="button" data-addr-pref="taproot">
+              <span id="prefTaprootTitle">Taproot (bc1p)</span>
+            </button>
+            <button class="seg-tab" id="prefNestedBtn" type="button" data-addr-pref="nested">
+              <span id="prefNestedTitle">Nested (3...)</span>
+            </button>
+            <button class="seg-tab" id="prefLegacyBtn" type="button" data-addr-pref="legacy">
+              <span id="prefLegacyTitle">Legacy (1...)</span>
+            </button>
+          </div>
+        </div>
+        <div class="field" id="msPolicyField" style="display:none;">
+          <div class="field-top">
+            <span class="title-help">
+              <span>Quorum (M-of-N)</span>
+              <button class="help-dot" type="button" aria-label="P2WSH multisig help" data-help="Native SegWit P2WSH multisig (62-char bc1q / tb1q addresses):&#10;• Follows BIP-48 + BIP-67 (sortedmulti) + BIP-380 Output Descriptor + BIP-174 PSBT — 100% interoperable with Sparrow, Coldcard, and Bitcoin Core.&#10;• 2-of-3 (Recommended): Any 2 keys can spend; losing 1 key is recoverable and 1 compromised key cannot steal funds.&#10;• Always back up the full Output Descriptor (including all cosigner xpubs) offline to guarantee recovery.">?</button>
+            </span>
+          </div>
+          <div class="ms-policy-ctrl">
+            <button class="btn sm ms-preset-btn active" id="btnMsPreset23" type="button" data-ms-preset="2:3">2-of-3</button>
+            <button class="btn sm ms-preset-btn" id="btnMsPreset22" type="button" data-ms-preset="2:2">2-of-2</button>
+            <button class="btn sm ms-preset-btn" id="btnMsPreset35" type="button" data-ms-preset="3:5">3-of-5</button>
+            <input class="input ms-num-input" id="msThresholdInput" type="number" min="1" max="15" value="2" aria-label="Threshold M">
+            <span class="ms-sep">/</span>
+            <input class="input ms-num-input" id="msTotalInput" type="number" min="2" max="15" value="3" aria-label="Total cosigners N">
+          </div>
+        </div>
+      </div>
+
+      <div class="derive-bar" id="derivePreviewBox">
+        <span class="derive-lbl" id="derivePreviewLabel">Derived Address · SegWit (Mainnet)</span>
+        <span class="derive-val mono" id="derivePreviewText"></span>
+      </div>
+
+      <div id="multisigOnlyBox" style="display:none;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="title-help" style="font-size:12px;color:var(--muted);">
+            <span>Local Signing Key Source</span>
+            <button class="help-dot" type="button" aria-label="Local key source help" data-help="• Reuse Existing Wallet: Derive a BIP-48 pubkey from an existing local single-sig seed so this machine can sign PSBTs directly.&#10;• Generate New Seed: Create a fresh independent mnemonic for this multisig (requires 3-word backup check).&#10;• Watch-Only / Import Descriptor: Store no private keys locally — paste a full wsh(sortedmulti(...)) descriptor or all N xpubs to receive and build unsigned PSBTs.">?</button>
+          </span>
+          <div class="seg-tabs ms-role-tabs" role="radiogroup" aria-label="Local multisig key source">
+            <button class="seg-tab active" id="msKeySourceReuse" type="button" data-ms-src="reuse">Reuse Wallet</button>
+            <button class="seg-tab" id="msKeySourceNew" type="button" data-ms-src="new">New Seed</button>
+            <button class="seg-tab" id="msKeySourceWatch" type="button" data-ms-src="watch">Watch-Only / Import</button>
+          </div>
+        </div>
+
+        <div class="ms-key-box" id="msLocalKeyBox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:180px;">
+              <span style="font-size:11.5px;color:var(--muted);white-space:nowrap;" id="msLocalKeyLabel">Local Cosigner (BIP-48)</span>
+              <select class="hd-select" id="msLocalWalletSelect" style="height:28px;max-width:210px;"></select>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn sm ghost" id="btnMsCopyLocalXpub" type="button">Copy My xpub</button>
+              <button class="btn sm ghost" id="btnMsCopyLocalZpub" type="button">Copy Zpub</button>
+            </div>
+          </div>
+          <div class="ms-key-line" id="msLocalKeyText">Deriving local BIP-48 extended public key…</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <span class="title-help">
+              <span id="msCosignerLabel">Other Cosigner PubKeys (2 more needed, one xpub / Zpub per line, or paste full Descriptor)</span>
+              <button class="help-dot" type="button" aria-label="Cosigner format help" data-help="Paste one cosigner key per line:&#10;• With origin fingerprint: [a1b2c3d4/48'/0'/0'/2']xpub6...&#10;• Standard xpub / tpub or SLIP-132 Zpub / Vpub&#10;• Or paste a full wsh(sortedmulti(...))#checksum Descriptor from Sparrow / Coldcard / Bitcoin Core (auto-detects quorum and network).&#10;&#10;Safety guard: rejects xprv/tprv private keys, duplicates, and cross-network keys.">?</button>
+            </span>
+          </div>
+          <textarea class="textarea mono" id="msCosignerInput" rows="3" placeholder="Paste one cosigner xpub / Zpub / [fp/48'/0'/0'/2']xpub... per line&#10;or paste a full wsh(sortedmulti(2,...))#checksum"></textarea>
+          <div class="ms-status-line" id="msStatusLine">Add remaining cosigner pubkeys to validate live and preview the 62-char P2WSH multisig address</div>
+        </div>
+
+        <div class="ms-key-box" id="msDescPreviewBox" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:11.5px;color:var(--ok);font-weight:600;">✓ BIP-380 Output Descriptor (with checksum — back this up!)</span>
+            <button class="btn sm ghost" id="btnMsCopyDesc" type="button">Copy Descriptor</button>
+          </div>
+          <div class="ms-key-line" id="msDescPreviewText">--</div>
+        </div>
+      </div>
+
+      <div id="createOnlyBox" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn sm active" id="btnGen12" type="button">12 Words</button>
+            <button class="btn sm" id="btnGen24" type="button">24 Words</button>
+            <button class="btn sm" id="btnRefreshMnemonic" type="button" title="Generate a fresh random mnemonic">↻ Regenerate</button>
+            <button class="help-dot" type="button" aria-label="Mnemonic security help" data-help="12 Words (128-bit entropy · Recommended):&#10;Cryptographically unbreakable classically, faster and less error-prone to write down.&#10;&#10;24 Words (256-bit entropy):&#10;8-bit checksum and higher quantum entropy margin for long-term cold storage.&#10;&#10;Protection: one-click copy is disabled to prevent clipboard theft, and OS screenshot protection is active.">?</button>
+          </div>
+          <button class="btn sm ghost" id="btnToggleMnemonic" type="button" aria-pressed="false" aria-controls="mnemonicGrid">Reveal Mnemonic</button>
+        </div>
+        <div class="word-grid masked" id="mnemonicGrid" aria-live="off"></div>
+        <details class="adv" id="xrandomDetails">
+          <summary>XRandom Physical Entropy Mixing (Mouse / Dice / Coins · Hardware-Grade RNG)</summary>
+          <div class="adv-body" style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);">
+              <span>Move your mouse over the pad below (or enter dice 1-6 / coin 0-1 rolls) to mix with OS CSPRNG via SHA-512 (strictly additive):</span>
+              <span class="mono" id="xrandomBitsText" style="color:var(--accent);font-weight:600;">0 / 256 bits</span>
+            </div>
+            <canvas class="xrandom-canvas" id="xrandomCanvas" width="420" height="76"></canvas>
+            <div class="xrandom-bar"><div class="xrandom-bar-fill" id="xrandomBarFill"></div></div>
+            <div class="field-row">
+              <input class="input mono" id="xrandomDiceInput" placeholder="Optional: physical dice (1-6) or coin flip (0/1) rolls" autocomplete="off">
+              <button class="btn sm primary" id="btnGenWithXRandom" type="button">Generate with Entropy</button>
+              <button class="btn sm ghost" id="btnResetXRandom" type="button">Clear</button>
+            </div>
+          </div>
+        </details>
+        <div class="verify-box" id="backupVerifyBox">
+          <div class="field-top">
+            <span class="title-help">
+              <span>Backup Verification (enter the 3 requested words)</span>
+              <button class="help-dot" type="button" aria-label="Backup verification help" data-help="Click Reveal Mnemonic and write down all words on paper offline, then fill in the 3 randomly selected word positions.&#10;&#10;Verification runs in native code — the mnemonic is never echoed back over IPC and the draft is wiped on save.">?</button>
+            </span>
+            <span class="verify-err" id="backupVerifyErr" role="alert"></span>
+          </div>
+          <div class="verify-grid">
+            <div class="verify-item">
+              <label for="verifyWord0" id="verifyLabel0">Word #1</label>
+              <input id="verifyWord0" class="input" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="word">
+            </div>
+            <div class="verify-item">
+              <label for="verifyWord1" id="verifyLabel1">Word #2</label>
+              <input id="verifyWord1" class="input" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="word">
+            </div>
+            <div class="verify-item">
+              <label for="verifyWord2" id="verifyLabel2">Word #3</label>
+              <input id="verifyWord2" class="input" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="word">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="importOnlyBox" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field">
+          <div class="field-top"><span>BIP-39 Mnemonic or 64-char Hex Private Key</span></div>
+          <textarea class="textarea" id="wMnemonic" rows="3" placeholder="Enter 12–24 space-separated English BIP-39 words or a 32-byte hex private key"></textarea>
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <span class="title-help">
+              <span>Account Index</span>
+              <button class="help-dot" type="button" aria-label="Account index help" data-help="BIP-84 / BIP-86 account derivation index. Keep 0 to match the default account in most standard Bitcoin wallets.">?</button>
+            </span>
+          </div>
+          <input class="input mono" id="wIndex" type="number" min="0" value="0">
+        </div>
+      </div>
+
+      <div id="watchOnlyBox" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field">
+          <div class="field-top">
+            <span class="title-help">
+              <span>BIP-380 Single-Sig Descriptor or Extended PubKey (xpub / ypub / zpub / tpub / vpub)</span>
+              <button class="help-dot" type="button" aria-label="Watch-Only help" data-help="Watch-Only wallets store only public keys and derivation paths — zero private keys on this device!&#10;Supports:&#10;• wpkh(...), tr(...), sh(wpkh(...)), pkh(...) descriptors from Sparrow / Coldcard / Bitcoin Core&#10;• SLIP-132 zpub / ypub / xpub / vpub / upub / tpub&#10;&#10;Scan full balances &amp; UTXOs, generate BIP-21 receive QR codes, and export unsigned PSBTs (v0/v2) for offline signing. Rejects all xprv/tprv private keys.">?</button>
+            </span>
+            <button class="btn sm" id="btnHwiFillWatchOnly" type="button" title="Read account xpub and master fingerprint directly from a connected USB hardware wallet">Read from USB HWI</button>
+          </div>
+          <textarea class="textarea mono" id="watchOnlyDescInput" rows="4" placeholder="Paste wpkh([fp/84h/0h/0h]xpub.../<0;1>/*)#checksum&#10;or tr([fp/86h/0h/0h]xpub.../<0;1>/*)#checksum&#10;or zpub... / ypub... / xpub..."></textarea>
+        </div>
+      </div>
+
+      <div id="passphraseFieldBox" style="display:flex;flex-direction:column;gap:6px;">
+        <div class="field-top">
+          <span class="title-help">
+            <span>Optional BIP-39 Passphrase (25th word — leave blank for standard wallet)</span>
+            <button class="help-dot" type="button" aria-label="BIP-39 passphrase help" data-help="Standard BIP-39 25th-word passphrase. Every distinct passphrase derives a completely separate hidden wallet from the same mnemonic. Never forget it — without the exact passphrase, funds in the hidden wallet cannot be recovered.">?</button>
+          </span>
+        </div>
+        <input class="input" type="password" id="wPassphrase" placeholder="Optional: custom BIP-39 passphrase (leave blank to disable)" autocomplete="off">
+      </div>
+      <div class="warn-box" id="compromisedWarnBox">
+        Publicly compromised test mnemonic detected and blocked. Sending Mainnet BTC to this seed will be swept immediately by bots.
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <label class="ack-row" id="backupAckWrap">
+        <input type="checkbox" id="wBackupAck">
+        <span id="backupAckText">I have written down my mnemonic offline (private keys stay encrypted locally)</span>
+      </label>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button class="btn ghost" data-close="walletModal">Cancel</button>
+        <button class="btn primary" id="btnSaveWallet">Save Wallet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Quick Contact Picker -->
+<div class="modal-mask" id="contactPickerModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-hdr">
+      <span>Select BTC Recipient Contact</span>
+      <button class="icon-btn" data-close="contactPickerModal">✕</button>
+    </div>
+    <div class="modal-body"><div class="list" id="contactPickerList"></div></div>
+  </div>
+</div>
+
+<!-- Modal 3: Crash Diagnostic Report -->
+<div class="modal-mask" id="crashModal">
+  <div class="modal-card" style="max-width:580px;">
+    <div class="modal-hdr">
+      <span>Crash Diagnostic Report</span>
+      <button class="icon-btn" data-close="crashModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv-card">
+        <div class="kv-hdr"><span>Log File</span><button class="btn sm ghost" id="btnCopyCrashPath">Copy Path</button></div>
+        <div class="kv-val" id="crashLogPathText">--</div>
+      </div>
+      <pre class="raw-pre" id="crashReportPre" style="max-height:280px;">No crash records found.</pre>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn sm" id="btnCopyCrashReport">Copy Report</button>
+      <button class="btn sm ghost" id="btnClearCrash">Clear Records</button>
+      <button class="btn sm primary" data-close="crashModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 6: Network & RPC Call Log -->
+<div class="modal-mask" id="netLogModal">
+  <div class="modal-card netlog-card" style="width:min(920px,94vw);max-width:920px;height:min(620px,86vh);">
+    <div class="modal-hdr">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span>Network &amp; RPC Call Log</span>
+        <span class="tag" id="netLogSummaryTag">0 entries</span>
+      </div>
+      <button class="icon-btn" id="btnCloseNetLogX" type="button" aria-label="Close RPC call log">✕</button>
+    </div>
+    <div class="netlog-toolbar">
+      <div class="netlog-toolbar-left">
+        <button class="chip active" id="netLogFilterAll" type="button" data-netlog-filter="all">All</button>
+        <button class="chip" id="netLogFilterOk" type="button" data-netlog-filter="ok">Success</button>
+        <button class="chip" id="netLogFilterErr" type="button" data-netlog-filter="err">Errors</button>
+      </div>
+      <div class="netlog-toolbar-right">
+        <button class="btn sm" id="btnRefreshNetLog" type="button">Refresh</button>
+        <button class="btn sm ghost" id="btnCopyAllNetLogs" type="button">Copy All</button>
+        <button class="btn sm ghost" id="btnClearNetLogs" type="button">Clear Log</button>
+      </div>
+    </div>
+    <div class="netlog-split">
+      <div class="netlog-list" id="netLogList"></div>
+      <div class="netlog-detail" id="netLogDetail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4: Action Confirmation -->
+<div class="modal-mask" id="confirmActionModal">
+  <div class="modal-card" style="max-width:460px;">
+    <div class="modal-hdr">
+      <span id="confirmModalTitle">Confirm Action</span>
+      <button class="icon-btn" id="btnCancelConfirmX">✕</button>
+    </div>
+    <div class="modal-body" id="confirmModalBody"></div>
+    <div class="modal-ftr">
+      <button class="btn ghost" id="btnCancelConfirm">Cancel</button>
+      <button class="btn primary" id="confirmModalOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="vaultImportModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-hdr">
+      <span class="title-help">
+        <span>Restore from .btcwitvault</span>
+        <button class="help-dot" type="button" aria-label="Restore help" data-help="Verifies the ML-DSA-65 / SLH-DSA-128s post-quantum signature first, then decrypts the wallet and mnemonic via Argon2id + X-Wing + AES-256-GCM-SIV.">?</button>
+      </span>
+      <button class="icon-btn" data-close="vaultImportModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <div class="field-top"><span>Backup Decryption Passphrase</span></div>
+        <input class="input" type="password" id="welcomeVaultPass" placeholder="Enter the passphrase used when exporting .btcwitvault">
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn ghost" data-close="vaultImportModal">Cancel</button>
+      <button class="btn primary" id="btnWelcomeVaultImportGo" type="button">Select .btcwitvault &amp; Restore</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="vaultUnlockModal">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-hdr">
+      <span class="title-help">
+        <span>Unlock Local Vault</span>
+        <button class="help-dot" type="button" aria-label="Unlock help" data-help="Local Argon2id + AES-256-GCM-SIV passphrase lock is active. Enter your passphrase to unlock signing and post-quantum key derivation.">?</button>
+      </span>
+    </div>
+    <div class="modal-body">
+      <input class="input" type="password" id="unlockVaultPass" placeholder="Enter local vault passphrase">
+    </div>
+    <div class="modal-ftr">
+      <button class="btn primary" id="btnUnlockVaultConfirm" type="button">Unlock Vault</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 7: Bitcoin Full-Lifecycle Transaction Inspector (Pre-Broadcast → Mempool → Mined) -->
+<div class="modal-mask" id="txInspectorModal">
+  <div class="modal-card tx-inspect-card" style="width:min(950px,95vw);max-width:950px;height:min(650px,90vh);">
+    <div class="modal-hdr">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <span id="txiTitle">Bitcoin Transaction Lifecycle Inspector</span>
+        <span class="tag" id="txiLifecycleTag">Pre-Broadcast Preview</span>
+      </div>
+      <button class="icon-btn" data-close="txInspectorModal" type="button" aria-label="Close transaction inspector">✕</button>
+    </div>
+    <div class="txi-stepper" role="tablist">
+      <button class="txi-step-btn active" type="button" data-txi-stage="pre" id="txiStepPre">
+        <span>1. Pre-Broadcast Anatomy</span>
+        <span class="tag ok" id="txiStepPreTag">Ready</span>
+      </button>
+      <button class="txi-step-btn" type="button" data-txi-stage="mempool" id="txiStepMempool">
+        <span>2. Mempool Status</span>
+        <span class="tag" id="txiStepMemTag">Unbroadcast</span>
+      </button>
+      <button class="txi-step-btn" type="button" data-txi-stage="mined" id="txiStepMined">
+        <span>3. Mined &amp; SPV Proof</span>
+        <span class="tag" id="txiStepMinedTag">Unconfirmed</span>
+      </button>
+    </div>
+    <div class="txi-body">
+      <!-- Stage 1: Pre-broadcast binary & script anatomy -->
+      <div class="txi-stage active" id="txiStagePre">
+        <div class="txi-pill-row" id="txiMetaPills"></div>
+        <div class="psbt-stats-grid">
+          <div class="psbt-stat-cell">
+            <span class="psbt-stat-k">TxID (Non-Witness Hash)</span>
+            <span class="psbt-stat-v" id="txiTxidVal">--</span>
+          </div>
+          <div class="psbt-stat-cell">
+            <span class="psbt-stat-k">WTxID (Witness Hash)</span>
+            <span class="psbt-stat-v" id="txiWtxidVal">--</span>
+          </div>
+        </div>
+        <div class="txi-flow-card" id="txiFlowCard">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-size:12.5px;">Transaction Flow Diagram (Inputs → Transaction → Outputs + Fee)</strong>
+            <span class="mono" style="font-size:11px;color:var(--muted);" id="txiFlowSummary">--</span>
+          </div>
+          <div id="txiFlowDiagram"></div>
+        </div>
+        <div class="txi-weight-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;">SegWit Size &amp; Weight Distribution (BIP-141 Weight Units)</strong>
+            <span class="tag ok" id="txiDiscountBadge">SegWit Discount 0%</span>
+          </div>
+          <div class="txi-weight-bar">
+            <div class="txi-bar-base" id="txiBarBase" style="width:100%;"></div>
+            <div class="txi-bar-wit" id="txiBarWit" style="width:0%;"></div>
+          </div>
+          <div class="txi-weight-stats" id="txiWeightStats">--</div>
+        </div>
+        <div class="field">
+          <div class="txi-seg-legend">
+            <span>Color-Coded Raw Hex Anatomy (hover or click any field to inspect)</span>
+            <span class="mono" id="txiSegCaption" style="color:var(--accent);">Hover or click bytes below to view offset &amp; length</span>
+          </div>
+          <div class="txi-hex-box" id="txiHexSegments"></div>
+        </div>
+        <div class="txi-io-grid">
+          <div class="field">
+            <div class="field-top"><span id="txiInHdr">Inputs &amp; Witness Stack (0)</span></div>
+            <div class="psbt-io-list" id="txiInputList"></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span id="txiOutHdr">Outputs &amp; Bitcoin Script ASM (0)</span></div>
+            <div class="psbt-io-list" id="txiOutputList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 2: Mempool status & RBF controls -->
+      <div class="txi-stage" id="txiStageMempool">
+        <div class="psbt-stats-grid" id="txiMemStats"></div>
+        <div class="kv-card" id="txiMemEtaCard">
+          <div class="kv-hdr"><span>Mempool ETA &amp; Fee Rate Comparison</span></div>
+          <div class="kv-val" id="txiMemEtaText">--</div>
+        </div>
+        <div class="action-bar" id="txiMemActions" style="display:none;">
+          <button class="btn primary" id="btnTxiRbfBump" type="button">RBF Bump Fee</button>
+          <button class="btn" id="btnTxiRbfCancel" type="button">RBF Cancel to Self</button>
+        </div>
+      </div>
+
+      <!-- Stage 3: Mined block proof & local SPV Merkle verification -->
+      <div class="txi-stage" id="txiStageMined">
+        <div class="psbt-stats-grid" id="txiBlockStats"></div>
+        <div class="txi-merkle-box" id="txiMerkleBox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;">Independent Local SPV Merkle Verification (SHA-256d)</strong>
+            <span class="tag" id="txiMerkleBadge">Unconfirmed</span>
+          </div>
+          <div class="pq-kv">
+            <div class="pq-kv-top"><span>Block Header Merkle Root (On-Chain)</span></div>
+            <div class="pq-kv-val" id="txiHeaderMerkleRoot">--</div>
+          </div>
+          <div class="pq-kv">
+            <div class="pq-kv-top"><span>Locally Computed SHA-256d Root</span></div>
+            <div class="pq-kv-val" id="txiComputedMerkleRoot">--</div>
+          </div>
+          <div id="txiMerkleSteps" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr" style="justify-content:space-between;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn sm ghost" id="btnTxiCopyHex" type="button">Copy RawTx Hex</button>
+        <button class="btn sm ghost" id="btnTxiExplorer" type="button" style="display:none;">Open in Mempool</button>
+        <button class="btn sm" id="btnTxiRefresh" type="button" style="display:none;">Refresh Status</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" id="btnTxiBroadcast" type="button" style="display:none;">Confirm &amp; Broadcast Tx</button>
+        <button class="btn" data-close="txInspectorModal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 8: RBF / CPFP Target Fee Rate Prompt -->
+<div class="modal-mask" id="feePromptModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-hdr">
+      <span id="feePromptTitle">Set Target Fee Rate</span>
+      <button class="icon-btn" data-close="feePromptModal" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv-card"><div class="kv-val" id="feePromptDesc" style="font-family:inherit;font-size:12px;color:var(--text-2);">--</div></div>
+      <div class="field">
+        <div class="field-top"><span>New Target Fee Rate (sat/vB)</span></div>
+        <input class="input mono" id="feePromptInput" type="number" min="1" value="15">
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn ghost" data-close="feePromptModal" type="button">Cancel</button>
+      <button class="btn primary" id="btnFeePromptPreview" type="button">Inspect Before Broadcast</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 9: BIP-21 Receive QR Code -->
+<div class="modal-mask" id="receiveQrModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-hdr">
+      <span class="title-help">
+        <span id="receiveQrTitle">Bitcoin BIP-21 Receive QR Code</span>
+        <button class="help-dot" type="button" aria-label="BIP-21 help" data-help="Builds a standard BIP-21 bitcoin:<addr>?amount=...&amp;label=... QR code locally as offline SVG with zero external image requests — compatible with all mobile and hardware wallets.">?</button>
+      </span>
+      <button class="icon-btn" data-close="receiveQrModal" type="button">✕</button>
+    </div>
+    <div class="modal-body" style="gap:10px;">
+      <div class="qr-stage">
+        <div class="qr-svg-wrap" id="receiveQrSvg"></div>
+      </div>
+      <div class="pq-kv">
+        <div class="pq-kv-top"><span>BIP-21 Payment URI</span><button class="btn sm ghost" id="btnCopyBip21Uri" type="button">Copy URI</button></div>
+        <div class="pq-kv-val" id="receiveBip21Text">--</div>
+      </div>
+      <div class="grid-2">
+        <input class="input mono" id="qrAmtInput" placeholder="Optional amount (BTC)">
+        <input class="input" id="qrLabelInput" placeholder="Optional label">
+      </div>
+      <input class="input" id="qrMsgInput" placeholder="Optional message">
+    </div>
+    <div class="modal-ftr">
+      <button class="btn sm" id="btnCopyQrAddrOnly" type="button">Copy Address Only</button>
+      <button class="btn primary" data-close="receiveQrModal" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 10: Air-Gap Animated QR Hub (BBQr B$2 & BC-UR 2.0 UR:CRYPTO-PSBT + Camera / Image Scan) -->
+<div class="modal-mask" id="bbqrModal">
+  <div class="modal-card" style="max-width:540px;">
+    <div class="modal-hdr">
+      <span class="title-help">
+        <span id="bbqrModalTitle">Air-Gap Animated QR Hub (BBQr / BC-UR 2.0)</span>
+        <button class="help-dot" type="button" aria-label="BBQr &amp; BC-UR help" data-help="Supports both major Bitcoin air-gap animated QR standards:&#10;• BBQr (B$2...): Coldcard Q / Sparrow&#10;• BC-UR 2.0 (UR:CRYPTO-PSBT/...): Keystone / SeedSigner / Blockstream Jade / Foundation Passport / Sparrow&#10;&#10;Scanner supports live webcam, QR image files, and Ctrl+V screenshot paste (100% offline).">?</button>
+      </span>
+      <button class="icon-btn" data-close="bbqrModal" type="button">✕</button>
+    </div>
+    <div class="modal-body" style="gap:10px;">
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="btnBbqrTabExport" type="button">Animated QR Export</button>
+        <button class="seg-tab" id="btnBbqrTabDecode" type="button">Scan / Paste / Import</button>
+      </div>
+      <div id="bbqrExportPane" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="field-row" id="qrProtoSwitchRow" style="justify-content:center;">
+          <button class="btn sm primary" id="btnQrProtoBbqr" type="button">BBQr (Coldcard / Sparrow)</button>
+          <button class="btn sm" id="btnQrProtoBcur" type="button">BC-UR 2.0 (Keystone / SeedSigner / Jade)</button>
+        </div>
+        <div class="qr-stage">
+          <div class="qr-svg-wrap" id="bbqrSvgWrap"></div>
+          <div style="color:#0f172a;font-size:12px;font-family:Consolas,monospace;font-weight:600;" id="bbqrFrameCaption">Frame 0 / 0</div>
+        </div>
+        <div class="field-row" style="justify-content:center;flex-wrap:wrap;">
+          <button class="btn sm" id="btnBbqrPrev" type="button">◀ Prev</button>
+          <button class="btn sm primary" id="btnBbqrPlayPause" type="button">Pause</button>
+          <button class="btn sm" id="btnBbqrNext" type="button">Next ▶</button>
+          <button class="btn sm ghost" id="btnBbqrCopyAll" type="button">Copy All Frames</button>
+        </div>
+      </div>
+      <div id="bbqrDecodePane" style="display:none;flex-direction:column;gap:8px;">
+        <div class="field-row" style="flex-wrap:wrap;">
+          <button class="btn sm primary" id="btnQrCamToggle" type="button">Start Camera Scan</button>
+          <button class="btn sm" id="btnQrPickImage" type="button">Scan QR Image</button>
+          <button class="btn sm ghost" id="btnQrClearFrames" type="button">Clear Frames</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="tag" id="qrScanProgressTag">Paste screenshot with Ctrl+V · Auto-detects BBQr / BC-UR / Descriptor</span>
+        </div>
+        <video class="qr-video" id="qrCamVideo" autoplay playsinline muted style="display:none;"></video>
+        <div class="field" id="bbqrVaultPassWrap" style="display:none;">
+          <div class="field-top"><span style="color:var(--accent);">.btcwitvault Air-Gap Clone Decryption Passphrase</span></div>
+          <input class="input" type="password" id="bbqrVaultPassInput" placeholder="Enter the .btcwitvault passphrase set during clone export" autocomplete="off">
+        </div>
+        <textarea class="textarea mono" id="bbqrDecodeInput" rows="5" placeholder="Scanned frames append here automatically (or paste one B$2P... / UR:CRYPTO-PSBT/... frame per line; out-of-order deduplication supported)"></textarea>
+        <button class="btn primary" id="btnBbqrDoDecode" type="button">Reassemble &amp; Load</button>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" data-close="bbqrModal" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 12: 3-Step Cold/Hot Air-Gap Pairing Wizard -->
+<div class="modal-mask" id="coldHotWizardModal">
+  <div class="modal-card" style="max-width:540px;">
+    <div class="modal-hdr">
+      <span class="title-help">
+        <span>3-Step Cold / Hot Air-Gap Pairing Wizard</span>
+        <button class="help-dot" type="button" aria-label="Air-gap pairing help" data-help="Run BTCWit Wallet on two machines — an offline cold machine holding private keys and an online hot machine holding only a Watch-Only wallet. Exchange unsigned/signed PSBTs via QR codes so private keys never touch the internet.">?</button>
+      </span>
+      <button class="icon-btn" data-close="coldHotWizardModal" type="button">✕</button>
+    </div>
+    <div class="modal-body" style="gap:10px;">
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="btnWizRoleCold" type="button">Offline Cold Machine (Keys)</button>
+        <button class="seg-tab" id="btnWizRoleHot" type="button">Online Hot Machine (Watch &amp; Broadcast)</button>
+      </div>
+      <div id="wizColdPane" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="wizard-step">
+          <div class="wizard-step-top">
+            <span>Step 1 · Enable Air-Gap Mode &amp; Verify Offline</span>
+            <span class="tag" id="wizColdNetTag">Checking</span>
+          </div>
+          <div class="wizard-step-desc">Air-Gap mode hard-blocks all network traffic in native code and monitors active OS network adapters. Disable Wi-Fi and unplug Ethernet for physical isolation.</div>
+          <div><button class="btn sm primary" id="btnWizColdAirGap" type="button">Enable Air-Gap &amp; Check Adapters</button></div>
+        </div>
+        <div class="wizard-step">
+          <div class="wizard-step-top"><span>Step 2 · Show Watch-Only QR to Hot Machine</span><span class="tag ok">Zero Private Keys</span></div>
+          <div class="wizard-step-desc">Display your wallet's BIP-380 Output Descriptor QR (public keys only) so the hot machine can import it as a Watch-Only wallet.</div>
+          <div><button class="btn sm" id="btnWizColdShowDesc" type="button">Show Watch-Only Descriptor QR</button></div>
+        </div>
+        <div class="wizard-step">
+          <div class="wizard-step-top"><span>Step 3 · Scan Unsigned PSBT → Sign Offline → Show Signed QR</span></div>
+          <div class="wizard-step-desc">Scan or load the unsigned PSBT QR from your hot machine, verify recipient address prefix/suffix offline, sign, and return via BBQr / BC-UR animated QR.</div>
+          <div><button class="btn sm" id="btnWizColdScanPsbt" type="button">Scan / Load Unsigned PSBT</button></div>
+        </div>
+      </div>
+      <div id="wizHotPane" style="display:none;flex-direction:column;gap:8px;">
+        <div class="wizard-step">
+          <div class="wizard-step-top"><span>Step 1 · Import Cold Watch-Only Wallet</span><span class="tag ok">No Local Keys</span></div>
+          <div class="wizard-step-desc">Import the BIP-380 Descriptor or zpub/ypub/xpub from your cold machine to track balances, history, and UTXOs safely on an online computer.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn sm primary" id="btnWizHotImportWo" type="button">Import / Paste Watch-Only</button>
+            <button class="btn sm" id="btnWizHotScanDesc" type="button">Scan Descriptor QR</button>
+          </div>
+        </div>
+        <div class="wizard-step">
+          <div class="wizard-step-top"><span>Step 2 · Build Unsigned PSBT &amp; Show Animated QR</span></div>
+          <div class="wizard-step-desc">Enter recipient, amount, and fee rate on the Send or PSBT / Multisig tab, export an unsigned PSBT, and display it as BBQr or BC-UR 2.0 QR for your cold machine.</div>
+          <div><button class="btn sm" id="btnWizHotGoPsbt" type="button">Go to PSBT Builder</button></div>
+        </div>
+        <div class="wizard-step">
+          <div class="wizard-step-top"><span>Step 3 · Scan Signed PSBT, Inspect &amp; Broadcast</span></div>
+          <div class="wizard-step-desc">Scan the signed BBQr / BC-UR QR from your cold machine to finalize the raw transaction, inspect every field, and broadcast to the Bitcoin network.</div>
+          <div><button class="btn sm" id="btnWizHotScanSigned" type="button">Scan / Load Signed PSBT</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" data-close="coldHotWizardModal" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 11: Quick Inline BIP-329 Label Editor -->
+<div class="modal-mask" id="labelEditModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-hdr">
+      <span id="labelEditTitle">Edit BIP-329 Label</span>
+      <button class="icon-btn" data-close="labelEditModal" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv-card"><div class="kv-val" id="labelEditRefText">--</div></div>
+      <input class="input" id="labelEditInput" placeholder="Enter label text (leave blank to clear)">
+    </div>
+    <div class="modal-ftr">
+      <button class="btn ghost" data-close="labelEditModal" type="button">Cancel</button>
+      <button class="btn primary" id="btnLabelEditSave" type="button">Save Label</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 12: Managed Tor Anonymous Routing & Local Binary Configuration -->
+<div class="modal-mask" id="torModal">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-hdr">
+      <span>Tor Anonymous Privacy Tunnel (SOCKS5h)</span>
+      <button class="icon-btn" data-close="torModal" type="button">✕</button>
+    </div>
+    <div class="modal-body" style="gap:10px;">
+      <div class="pq-kv">
+        <div class="pq-kv-top"><span>Status</span><span class="tag" id="torModalModeTag">Not Installed</span></div>
+        <div class="pq-kv-val" id="torModalMsg">--</div>
+      </div>
+      <div class="pq-kv">
+        <div class="pq-kv-top"><span>Tor Binary Path</span></div>
+        <div class="pq-kv-val mono" id="torModalBinPath" style="word-break:break-all;">Local tor binary not detected (auto-detects Tor Browser, system Tor 9050/9150, or custom binary)</div>
+      </div>
+      <div class="pq-kv">
+        <div class="pq-kv-top"><span>Active SOCKS5h Proxy</span></div>
+        <div class="pq-kv-val mono" id="torModalProxyVal">--</div>
+      </div>
+      <div class="field-row" style="flex-wrap:wrap;gap:6px;">
+        <button class="btn sm primary" id="btnTorModalStart" type="button">Start / Attach Tor</button>
+        <button class="btn sm" id="btnTorModalStop" type="button" style="display:none;">Stop Managed Tor</button>
+        <button class="btn sm" id="btnTorModalPick" type="button">Select Local tor Binary</button>
+        <button class="btn sm ghost" id="btnTorModalDownload" type="button">Download Tor</button>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn ghost" data-close="torModal" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="helpPopover" class="help-pop" role="tooltip"></div>
+
+<script src="shared/lp-common.js"></script>
+<script src="shared/qr-decoder.js"></script>
+<script src="js/app-bundle.js"></script>
+</body>
+</html>

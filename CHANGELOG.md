@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to **BTCWit Wallet** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-30
+
+### Added
+- **Self-Custodial Native Bitcoin Engine (`src/btc`, `src/core`)**:
+  - BIP-39 mnemonics (12/15/18/21/24 words, NFKD normalization, BIP-39 passphrase), BIP-32/44/49/84/86/48 HD derivation, and uncompressed/compressed WIF import & signing.
+  - Native SegWit (`bc1q`/`tb1q`), Taproot (`bc1p`/`tb1p`), P2SH-P2WPKH, Legacy P2PKH, P2WSH Multisig (BIP-380 descriptors), MuSig2 (BIP-327) Taproot multisig, and Miniscript/Tapscript policy vaults.
+  - Full PSBT (BIP-174) & BBQr / SeedQR / Compact SeedQR air-gapped workflows with built-in zero-dependency JS QR decoder (`src/web/shared/qr-decoder.js`).
+  - Privacy & standard tools: BIP-352 Silent Payments, Stonewall solo CoinJoin, BIP-78 PayJoin v1 & BIP-77 PayJoin v2 (OHTTP), BIP-353 DNSSEC-verified human-readable addresses, BIP-137/BIP-322 message signing, BIP-85 child mnemonics, BIP-329 labels, and CPFP/RBF fee bumping.
+  - Post-quantum encrypted backups (`.btcwitvault`) powered by Argon2id + AES-256-GCM-SIV + ML-KEM-768/X-Wing + ML-DSA-65 / SLH-DSA-128s (`BTCWit-PQC-Vault`).
+  - Backends: Esplora/Mempool REST, Electrum (SSL/TCP), Bitcoin Core JSON-RPC, Neutrino BIP-157/158 P2P SPV, plus managed Tor SOCKS5 and strict Air-Gap mode.
+  - Zero-dependency native USB HID hardware wallet transport (Windows `hid.dll`, macOS `IOKit`, Linux `/dev/hidraw*`).
+- **Hardened Desktop Shell & Embedded English Web UI (`src/ui`, `src/shell`, `src/web`)**:
+  - Freestanding no-CRT Windows x64 (`/GS`, `/Brepro`) WebView2 executable and macOS arm64 WKWebView `.app` bundle with all HTML/CSS/JS compiled directly into the binary (zero loose `web/` files on disk).
+  - OS-native encrypted credential storage (Windows DPAPI, macOS Keychain, Linux Secret Service) with optional Argon2id local vault lock.
+  - Modularized `wallets.json` v3 object-array persistence, zero telemetry, and strict SSRF/CSP/navigation guards.
+- **Cross-Platform CI, Tests & Packaging**:
+  - 1,430+ C++ unit & protocol assertions (`BTCWitWallet_core_test`), desktop `--selftest` smoke check, 50/50 Web UI & QR round-trip test suite (`tests/web_ui_test.mjs`), and open-source hygiene gate (`scripts/check_hygiene.py`).
+  - Automated 4-platform builds and release artifacts: Windows x64 installer (`.exe`) & portable `.zip`, macOS arm64 `.dmg` & `.zip`, and Linux x64 / arm64 core packages with `SHA256SUMS.txt`.

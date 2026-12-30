@@ -1,0 +1,48 @@
+# Build outputs
+/build/
+/out/
+/dist/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Compiled objects and binaries
+*.obj
+*.o
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.res
+*.dSYM/
+
+# IDE and OS files
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj*
+*.user
+*.suo
+*.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime / selftest / local secrets (NEVER commit wallet data or logs)
+*_selftest.txt
+*.png
+*.lpvault
+*.btcwitvault
+wallets.json
+*.log
+*.dmp
+tor-data/

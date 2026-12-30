@@ -1,0 +1,28 @@
+BTCWit Wallet - End User Agreement
+Effective Date: December 2026
+
+IMPORTANT: PLEASE READ THIS USER AGREEMENT CAREFULLY BEFORE INSTALLING OR USING BTCWIT WALLET. BY INSTALLING, LAUNCHING, OR USING THIS SOFTWARE, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS. IF YOU DO NOT AGREE, CANCEL INSTALLATION AND DO NOT USE THE SOFTWARE.
+
+1. Self-Custodial Software and Sole Responsibility for Keys
+BTCWit Wallet ("the Software") is local, self-custodial Bitcoin desktop software. The Software is not a bank, exchange, custodian, broker, or financial intermediary. All recovery phrases (BIP-39 mnemonics), passphrases, private keys, output descriptors, vault passwords, and hardware wallet credentials remain solely on your devices and under your sole control. Neither the BTCWit Contributors nor any distributor can access your keys, reset your passwords, recover lost seeds or wallets, or reverse Bitcoin transactions. You are solely responsible for creating, verifying, and securely storing offline backups of your recovery phrases, BIP-39 passphrases, multisig or Miniscript descriptors, and encrypted vault files.
+
+2. Irreversible Transactions and Financial Risk
+Bitcoin transactions broadcast to the network are irreversible once confirmed. Before signing or broadcasting any transaction or PSBT, you are solely responsible for carefully verifying every recipient address, amount, change output, script policy, locktime, and network fee. Using Bitcoin and cryptographic software carries inherent risks, including permanent loss of funds caused by user error, lost backups, malware, compromised operating systems, phishing, hardware failure, or network misconfiguration.
+
+3. Privacy, Zero Telemetry, and Third-Party Services
+The Software does not collect telemetry, usage analytics, or personal data, and does not contact any central BTCWit server. When you choose to connect to third-party Electrum servers, Esplora APIs, Bitcoin nodes, DNS-over-HTTPS (BIP-353) resolvers, or the Tor network, your device communicates directly with those external services subject to their own availability and privacy practices. For stronger privacy and independent verification, you may connect to your own Bitcoin Core node or Electrum server, enable Tor routing, use Neutrino P2P filters, or operate in Air-Gap mode.
+
+4. Advanced Protocol Features
+Advanced features - including multisig, Miniscript and Tapscript vaults, MuSig2 signing, Silent Payments (BIP-352), PayJoin, Runes, post-quantum key derivation, and custom PSBT workflows - require careful operational practices. You should thoroughly test unfamiliar workflows on Testnet, Signet, or Regtest with negligible amounts before committing mainnet funds.
+
+5. Lawful Use
+You are responsible for ensuring that your installation and use of the Software complies with all laws, regulations, and tax obligations applicable in your jurisdiction.
+
+6. Disclaimer of Warranties ("AS IS")
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, ACCURACY, SECURITY, OR NON-INFRINGEMENT. YOU USE THE SOFTWARE ENTIRELY AT YOUR OWN RISK.
+
+7. Limitation of Liability
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE BTCWIT CONTRIBUTORS, AUTHORS, OR DISTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES - INCLUDING LOSS OF BITCOIN OR OTHER DIGITAL ASSETS, LOSS OF PRIVATE KEYS, DATA LOSS, OR BUSINESS INTERRUPTION - ARISING OUT OF OR IN CONNECTION WITH THE USE OF OR INABILITY TO USE THE SOFTWARE, WHETHER IN CONTRACT, TORT, OR OTHERWISE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+8. Source Code and Updates
+BTCWit Wallet is maintained as an open-source project at https://github.com/btcwit/btcwit-wallet. Source code permissions and redistribution terms are provided separately in the project repository. You should verify release checksums and signatures before installing updates.
