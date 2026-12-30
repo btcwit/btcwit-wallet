@@ -25,7 +25,7 @@ extern "C" DVoid Dream_RunExitHandlers();
 #if defined(_M_IX86)
 #pragma comment(linker, "/EXPORT:Dream_Setjmp=_Dream_Setjmp")
 #pragma comment(linker, "/EXPORT:Dream_Longjmp=_Dream_Longjmp")
-#elif defined(_M_X64) || defined(_M_AMD64)
+#elif defined(_M_X64) || defined(_M_AMD64) || defined(_M_ARM64) || defined(_M_ARM64EC)
 #pragma comment(linker, "/EXPORT:Dream_Setjmp")
 #pragma comment(linker, "/EXPORT:Dream_Longjmp")
 #endif
@@ -178,7 +178,11 @@ extern "C" EXCEPTION_DISPOSITION __cdecl __GSHandlerCheck(
         {
             const DUInt32 cookieOffset = gsData & ~7u;
             const DSizeT* cookiePtr = (const DSizeT*)((const DByte*)EstablisherFrame + cookieOffset);
+#if defined(_M_ARM64) || defined(_M_ARM64EC)
+            const DSizeT cookie = (DSizeT)EstablisherFrame - (*cookiePtr);
+#else
             const DSizeT cookie = (*cookiePtr) ^ (DSizeT)EstablisherFrame;
+#endif
             if (cookie != __security_cookie)
             {
                 Dream_ReportGsFailure();
@@ -252,7 +256,7 @@ __declspec(allocate(".CRT$XLZ")) static PIMAGE_TLS_CALLBACK _dream_xl_z = nullpt
 
 extern "C" unsigned long _tls_index = 0;
 
-#if defined(_M_X64) || defined(__x86_64__)
+#if defined(_M_X64) || defined(__x86_64__) || defined(_M_ARM64) || defined(_M_ARM64EC)
 #pragma comment(linker, "/INCLUDE:_tls_used")
 #else
 #pragma comment(linker, "/INCLUDE:__tls_used")

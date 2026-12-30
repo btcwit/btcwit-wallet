@@ -17,9 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Backends: Esplora/Mempool REST, Electrum (SSL/TCP), Bitcoin Core JSON-RPC, Neutrino BIP-157/158 P2P SPV, plus managed Tor SOCKS5 and strict Air-Gap mode.
   - Zero-dependency native USB HID hardware wallet transport (Windows `hid.dll`, macOS `IOKit`, Linux `/dev/hidraw*`).
 - **Hardened Desktop Shell & Embedded English Web UI (`src/ui`, `src/shell`, `src/web`)**:
-  - Freestanding no-CRT Windows x64 (`/GS`, `/Brepro`) WebView2 executable and macOS arm64 WKWebView `.app` bundle with all HTML/CSS/JS compiled directly into the binary (zero loose `web/` files on disk).
+  - Freestanding no-CRT Windows x64 & ARM64 (`/GS`, `/Brepro`) WebView2 executables, macOS arm64 WKWebView `.app` bundle, and Linux x64 & ARM64 native GTK3 + WebKit2GTK desktop app (`btcwit-wallet`), with all HTML/CSS/JS compiled directly into the binary (zero loose `web/` files on disk).
   - OS-native encrypted credential storage (Windows DPAPI, macOS Keychain, Linux Secret Service) with optional Argon2id local vault lock.
   - Modularized `wallets.json` v3 object-array persistence, zero telemetry, and strict SSRF/CSP/navigation guards.
 - **Cross-Platform CI, Tests & Packaging**:
   - 1,430+ C++ unit & protocol assertions (`BTCWitWallet_core_test`), desktop `--selftest` smoke check, 50/50 Web UI & QR round-trip test suite (`tests/web_ui_test.mjs`), and open-source hygiene gate (`scripts/check_hygiene.py`).
-  - Automated 4-platform builds and release artifacts: Windows x64 installer (`.exe`) & portable `.zip`, macOS arm64 `.dmg` & `.zip`, and Linux x64 / arm64 core packages with `SHA256SUMS.txt`.
+  - Full cross-platform release matrix with `SHA256SUMS.txt`:
+    - Windows x64 & ARM64: Inno Setup 6 installers (`.exe`) and portable `.zip` archives.
+    - macOS arm64: drag-to-Applications `.dmg` and portable `.zip`.
+    - Linux x64 & ARM64: native Debian/Ubuntu `.deb`, Fedora/RHEL/openSUSE `.rpm`, and portable `.tar.gz` desktop bundles.

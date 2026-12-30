@@ -43,7 +43,7 @@ static __declspec(noinline) __declspec(safebuffers) DVoid _Dream_InitSecurityCoo
         cookie = (DSizeT)qpc.QuadPart ^ ((DSizeT)::GetCurrentProcessId() << 16) ^ (DSizeT)::GetCurrentThreadId() ^
                  (DSizeT)(DUIntPtr)&qpc;
     }
-#if defined(_M_X64) || defined(__x86_64__)
+#if defined(_M_X64) || defined(__x86_64__) || defined(_M_ARM64) || defined(_M_ARM64EC)
     cookie &= 0x0000FFFFFFFFFFFFULL;
     if (cookie == 0 || cookie == 0x00002B992DDFA232ULL) cookie ^= 0x000047A913572468ULL;
 #else

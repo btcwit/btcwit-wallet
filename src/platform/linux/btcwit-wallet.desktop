@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=BTCWit Wallet
+GenericName=Bitcoin Wallet
+Comment=Self-custodial open-source native Bitcoin desktop wallet
+Exec=btcwit-wallet %U
+Icon=btcwit-wallet
+Terminal=false
+Categories=Finance;Network;Utility;
+Keywords=bitcoin;btc;wallet;psbt;taproot;segwit;miniscript;
+StartupNotify=true
+StartupWMClass=btcwit-wallet

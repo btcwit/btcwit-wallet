@@ -21,6 +21,10 @@ typedef DWinWebView2 _DWebNative;
 typedef DMacWebView _DWebNative;
 extern DBool _DMacWebViewPostUiTask(DVoid (*fn)(DVoid*), DVoid* ud);
 #define _DWEB_HAS_BACKEND 1
+#elif defined(BUILD_FOR_LINUX) && defined(BTCWIT_LINUX_GTK_WEBKIT)
+#include "UIWeb/DLinuxWebView.h"
+typedef DLinuxWebView _DWebNative;
+#define _DWEB_HAS_BACKEND 1
 #endif
 // 没有后端的平台 (Linux) 下面那些只服务于后端的 static 会变成"定义了没人用" ——
 // gcc 的 -Werror 会直接判红, 所以统一用这个宏圈起来, 而不是靠 (void) 之类的障眼法。
@@ -934,6 +938,16 @@ DStringA DWebView::GetEngineVersion()
 
 DBool DWebView::Create(DUIWindow* host)
 {
+    if (!host)
+    {
+        if (m_impl) m_impl->lastError = DStringA("null host window");
+        return false;
+    }
+    return CreateNative(host->NativeHandle());
+}
+
+DBool DWebView::CreateNative(DVoid* nativeHost)
+{
     if (!m_impl) return false;
     m_impl->uiTid = DThread::GetCurThreadID();
     if (m_impl->token)
@@ -945,12 +959,12 @@ DBool DWebView::Create(DUIWindow* host)
     (void)_ResolveEffectiveBackend(m_impl->backendMode);
 
 #if defined(_DWEB_HAS_BACKEND)
-    if (!host) { m_impl->lastError = DStringA("null host window"); return false; }
-    DBool ok = m_impl->native.Create(host->NativeHandle(), NULL, _kBootstrap);
+    if (!nativeHost) { m_impl->lastError = DStringA("null native host"); return false; }
+    DBool ok = m_impl->native.Create(nativeHost, NULL, _kBootstrap);
     if (!ok) m_impl->lastError = m_impl->native.GetLastError();
     return ok;
 #else
-    (void)host;
+    (void)nativeHost;
     m_impl->lastError = DStringA("no web backend on this platform");
     return false;
 #endif
@@ -1033,7 +1047,7 @@ DVoid DWebView::LoadHTML(DCStr html)
 
 DVoid DWebView::LoadHTMLWithOrigin(DCStr html, DCStr secureOriginUrl)
 {
-#if (defined(BUILD_FOR_WINDOWS) || defined(BUILD_FOR_MAC)) && defined(_DWEB_HAS_BACKEND)
+#if (defined(BUILD_FOR_WINDOWS) || defined(BUILD_FOR_MAC) || (defined(BUILD_FOR_LINUX) && defined(BTCWIT_LINUX_GTK_WEBKIT))) && defined(_DWEB_HAS_BACKEND)
     if (m_impl && secureOriginUrl && secureOriginUrl[0] && _IsTrustedWebViewUrl(secureOriginUrl))
     {
         m_impl->isTrustedOrigin = true;
@@ -1133,6 +1147,8 @@ DVoid DWebView::_EvalInternal(DCStr js, DBool sensitive)
         posted = m_impl->native.PostUiTask(_OnAsyncFlush, tok);
 #elif defined(BUILD_FOR_MAC)
         posted = _DMacWebViewPostUiTask(_OnAsyncFlush, tok);
+#elif defined(BUILD_FOR_LINUX) && defined(BTCWIT_LINUX_GTK_WEBKIT)
+        posted = _DLinuxWebViewPostUiTask(_OnAsyncFlush, tok);
 #endif
         if (!posted)
         {

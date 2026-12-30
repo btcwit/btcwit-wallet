@@ -64,20 +64,26 @@ See [SECURITY.md](SECURITY.md) and [THREAT_MODEL.md](THREAT_MODEL.md) for the co
 
 ### Prerequisites
 - **CMake** >= 3.22 and **Ninja**
-- **Windows**: Visual Studio 2022 or newer (MSVC x64 + MASM), optional Inno Setup 6 for installer packaging
+- **Windows**: Visual Studio 2022 or newer (MSVC x64 / ARM64 + MASM/ARMASM64), optional Inno Setup 6 for installer packaging
 - **macOS**: Xcode Command Line Tools (macOS 12+ SDK)
-- **Linux**: GCC 11+ or Clang 14+ (builds core library, Linux `/dev/hidraw*` HID transport, and full unit test suite)
+- **Linux**: GCC 11+ or Clang 14+; install `libgtk-3-dev` and `libwebkit2gtk-4.1-dev` for the native desktop app (`btcwit-wallet`), plus `dpkg-deb` / `rpm` for `.deb` & `.rpm` packaging
 
-### Windows (MSVC x64 + Ninja, Freestanding No-CRT)
-Run from an **x64 Native Tools Command Prompt for VS**:
+### Windows (MSVC x64 & ARM64 + Ninja, Freestanding No-CRT)
+Run from an **x64 Native Tools Command Prompt for VS** (or **x64_arm64 Cross Tools** for ARM64):
 ```bat
 cmake -S . -B build\win-ninja-x64 -G "Ninja Multi-Config"
 cmake --build build\win-ninja-x64 --config Release
 ctest --test-dir build\win-ninja-x64 -C Release --output-on-failure
 ```
+Cross-compile for **Windows ARM64**:
+```bat
+cmake -S . -B build\win-ninja-arm64 -G "Ninja Multi-Config" -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=ARM64
+cmake --build build\win-ninja-arm64 --config Release
+```
 Build the Windows installer (requires Inno Setup 6):
 ```bat
-installer\build_installer.bat
+installer\build_installer.bat x64
+installer\build_installer.bat arm64
 ```
 
 ### macOS (Apple Silicon / Intel)
@@ -87,15 +93,16 @@ cmake --build build/mac --config Release
 ctest --test-dir build/mac -C Release --output-on-failure
 ```
 
-### Linux (Core Library + HID Transport + Test Suite)
+### Linux (Native GTK3 + WebKit2GTK Desktop App, DEB & RPM)
 ```bash
-cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DBTCWIT_REQUIRE_LINUX_GUI=ON
 cmake --build build/linux
 ctest --test-dir build/linux --output-on-failure
+(cd build/linux && cpack -G DEB && cpack -G RPM)
 ```
-With AddressSanitizer + UndefinedBehaviorSanitizer:
+With AddressSanitizer + UndefinedBehaviorSanitizer (core + HID tests):
 ```bash
-cmake -S . -B build/linux-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBTCWIT_SANITIZERS=ON
+cmake -S . -B build/linux-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBTCWIT_SANITIZERS=ON -DBTCWIT_BUILD_LINUX_GUI=OFF
 cmake --build build/linux-asan
 ctest --test-dir build/linux-asan --output-on-failure
 ```
@@ -109,7 +116,7 @@ ctest --test-dir build/linux-asan --output-on-failure
 │   ├── runtime/       # Minimal zero-CRT C++20 runtime (crypto, BIP-32/39, lean HTTP/1.1 + TLS 1.2/1.3)
 │   ├── btc/           # Native Bitcoin protocol, PSBT, Multisig, MuSig2, Miniscript, Privacy & PQC Vault
 │   ├── core/          # Wallet persistence (wallets.json v3), key management & support utilities
-│   ├── ui/            # Native desktop WebView host (Win32 WebView2 / macOS WKWebView)
+│   ├── ui/            # Native desktop WebView host (Win32 WebView2 / macOS WKWebView / Linux GTK3+WebKit2GTK)
 │   ├── shell/         # WebView JS<->C++ JSON-RPC bridge, embedded web assembler, HID & Tor interfaces
 │   ├── platform/      # Platform entry points & native USB HID / Tor managers (win / mac / linux)
 │   └── web/           # 100% English modular Web UI (compiled directly into the binary)

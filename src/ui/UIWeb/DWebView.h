@@ -101,6 +101,7 @@ public:
 
     // 铺满宿主窗的 client 区。异步 —— 真正可用要等 ReadyFn。
     DBool Create(DUIWindow* host);
+    DBool CreateNative(DVoid* nativeHost);
     DVoid Destroy();
     DBool IsReady() const;
     DVoid SetBounds(DInt32 x, DInt32 y, DInt32 w, DInt32 h);

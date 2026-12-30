@@ -539,7 +539,7 @@ DInt32 DWebShellApp::Run(DInt32 argc, char** argv, const DWebShellAppConfig& cfg
     return 0;
 }
 
-#elif !defined(BUILD_FOR_MAC)
+#elif !defined(BUILD_FOR_MAC) && !defined(BTCWIT_LINUX_GTK_WEBKIT)
 
 namespace
 {

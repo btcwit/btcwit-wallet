@@ -1,8 +1,13 @@
 ; BTCWit Wallet - Windows Installer (Inno Setup 6)
 ;
-; Build: ISCC.exe installer\BTCWitWallet.iss
-; Output: dist\BTCWitWallet-setup-<version>.exe
+; Build x64:   ISCC.exe /DTargetArch=x64 installer\BTCWitWallet.iss
+; Build arm64: ISCC.exe /DTargetArch=arm64 installer\BTCWitWallet.iss
+; Output: dist\BTCWitWallet-setup-<version>-<arch>.exe
 ; Note: .pdb symbol files are intentionally NOT packaged into end-user installers.
+
+#ifndef TargetArch
+  #define TargetArch "x64"
+#endif
 
 #define MyAppName "BTCWit Wallet"
 #define MyAppExeSlug "BTCWitWallet"
@@ -10,12 +15,28 @@
 #define MyAppURL "https://github.com/btcwit/btcwit-wallet"
 #define MyAppExeName "BTCWitWallet.exe"
 
-#if FileExists("..\build\win-ninja-x64\Release\BTCWitWallet.exe")
-  #define MyBuildDir "..\build\win-ninja-x64\Release"
-#elif FileExists("..\build\Release\BTCWitWallet.exe")
-  #define MyBuildDir "..\build\Release"
+#if TargetArch == "arm64"
+  #if FileExists("..\build\win-ninja-arm64\Release\BTCWitWallet.exe")
+    #define MyBuildDir "..\build\win-ninja-arm64\Release"
+  #elif FileExists("..\build\arm64\Release\BTCWitWallet.exe")
+    #define MyBuildDir "..\build\arm64\Release"
+  #else
+    #error "Release ARM64 BTCWitWallet.exe not found! Build the ARM64 Release target before running ISCC."
+  #endif
+  #define MyArchAllowed "arm64"
+  #define MyArchInstall64 "arm64"
+  #define MyArchSuffix "arm64"
 #else
-  #error "Release BTCWitWallet.exe not found! Build the Release target before running ISCC."
+  #if FileExists("..\build\win-ninja-x64\Release\BTCWitWallet.exe")
+    #define MyBuildDir "..\build\win-ninja-x64\Release"
+  #elif FileExists("..\build\Release\BTCWitWallet.exe")
+    #define MyBuildDir "..\build\Release"
+  #else
+    #error "Release x64 BTCWitWallet.exe not found! Build the x64 Release target before running ISCC."
+  #endif
+  #define MyArchAllowed "x64compatible"
+  #define MyArchInstall64 "x64compatible"
+  #define MyArchSuffix "x64"
 #endif
 #define MyAppExe MyBuildDir + "\BTCWitWallet.exe"
 
@@ -25,7 +46,7 @@
 AppId={{6D8F3A21-4E9B-4C72-A1F5-8C3D2E9B7401}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion} ({#MyArchSuffix})
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
@@ -38,14 +59,14 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=commandline
 OutputDir=..\dist
-OutputBaseFilename={#MyAppExeSlug}-setup-{#MyAppVersion}
+OutputBaseFilename={#MyAppExeSlug}-setup-{#MyAppVersion}-{#MyArchSuffix}
 SetupIconFile=..\src\platform\win\res\BTCWitWallet.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed={#MyArchAllowed}
+ArchitecturesInstallIn64BitMode={#MyArchInstall64}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

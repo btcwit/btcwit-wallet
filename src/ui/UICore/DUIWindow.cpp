@@ -3651,7 +3651,7 @@ DVoid* _DUITrayIconWinBuildMenu()
 {
     return _g_trayInstance ? (DVoid*)_TrayBuildMenu(_g_trayInstance) : NULL;
 }
-#elif !defined(BUILD_FOR_MAC) && !defined(BUILD_FOR_LINUX)
+#elif !defined(BUILD_FOR_MAC)
 struct DUITrayIcon::Impl
 {
     int dummy;
@@ -3661,7 +3661,7 @@ struct DUITrayIcon::Impl
 
 // Mac 的构造 / 析构与平台部分在 OCBridge/DUITrayMac.mm (NSStatusItem), Linux 的在 UICore/DUITrayLinux.cpp
 // (StatusNotifierItem over D-Bus); 菜单数据与点击分派在文件后面, 各平台共用。
-#if !defined(BUILD_FOR_MAC) && !defined(BUILD_FOR_LINUX)
+#if !defined(BUILD_FOR_MAC)
 DUITrayIcon::DUITrayIcon()
     : m_owner(NULL),
       m_visible(false),
@@ -3862,7 +3862,7 @@ DVoid DUIWindow::SetDarkMode(DBool dark)
 }
 
 
-#if !defined(BUILD_FOR_MAC) && !defined(BUILD_FOR_LINUX)
+#if !defined(BUILD_FOR_MAC)
 DVoid DUITrayIcon::Attach(DUIWindow* owner)
 {
     m_owner = owner;

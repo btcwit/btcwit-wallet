@@ -747,6 +747,30 @@ static DVoid _WriteWinCrashReport(EXCEPTION_POINTERS* ep, const char* manualReas
         outBuf.PutHex64(c->R9, 16);
         outBuf.PutChar('\n');
     }
+#elif defined(_M_ARM64) || defined(__aarch64__)
+    if (ep != NULL && ep->ContextRecord != NULL)
+    {
+        const CONTEXT* c = ep->ContextRecord;
+        outBuf.PutStr("Registers  :\n");
+        outBuf.PutStr("  PC =");
+        outBuf.PutHex64(c->Pc, 16);
+        outBuf.PutStr(" SP =");
+        outBuf.PutHex64(c->Sp, 16);
+        outBuf.PutStr(" FP =");
+        outBuf.PutHex64(c->Fp, 16);
+        outBuf.PutStr(" LR =");
+        outBuf.PutHex64(c->Lr, 16);
+        outBuf.PutChar('\n');
+        outBuf.PutStr("  X0 =");
+        outBuf.PutHex64(c->X0, 16);
+        outBuf.PutStr(" X1 =");
+        outBuf.PutHex64(c->X1, 16);
+        outBuf.PutStr(" X2 =");
+        outBuf.PutHex64(c->X2, 16);
+        outBuf.PutStr(" X3 =");
+        outBuf.PutHex64(c->X3, 16);
+        outBuf.PutChar('\n');
+    }
 #endif
 
     outBuf.PutChar('\n');

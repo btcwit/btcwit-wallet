@@ -10,7 +10,7 @@
 #include "Base/DByteOrder.h"
 
 // ── 无 UB 小端读取辅助: __clang__ / __GNUC__ 必须排在 _MSC_VER 之前以正确覆盖 clang-cl ──
-static inline DUInt32 _LoadLE32Fast(const DByte* p) noexcept
+[[maybe_unused]] static inline DUInt32 _LoadLE32Fast(const DByte* p) noexcept
 {
 #if defined(D_LITTLE_ENDIAN) && (defined(__clang__) || defined(__GNUC__))
     DUInt32 v;
@@ -24,7 +24,7 @@ static inline DUInt32 _LoadLE32Fast(const DByte* p) noexcept
 #endif
 }
 
-static inline DUInt64 _LoadLE64Fast(const DByte* p) noexcept
+[[maybe_unused]] static inline DUInt64 _LoadLE64Fast(const DByte* p) noexcept
 {
 #if defined(D_LITTLE_ENDIAN) && (defined(__clang__) || defined(__GNUC__))
     DUInt64 v;
@@ -232,7 +232,7 @@ static constexpr DUInt32 kPolyCrc32C = 0x82F63B78u;
 static constexpr DUInt64 kPolyCrc64Ecma = 0xC96C5795D7870F42ULL;  // ECMA-182 reflected (XZ)
 
 static constexpr DCrcSliceTables32 kCrc32Slice = _MakeCrcSliceTables32(kPolyCrc32);
-static constexpr DCrcSliceTables32 kCrc32CSlice = _MakeCrcSliceTables32(kPolyCrc32C);
+[[maybe_unused]] static constexpr DCrcSliceTables32 kCrc32CSlice = _MakeCrcSliceTables32(kPolyCrc32C);
 static constexpr DCrcSliceTables64 kCrc64Slice = _MakeCrcSliceTables64(kPolyCrc64Ecma);
 [[maybe_unused]] static constexpr DCrcShiftTable32 kCrc32Shift80 = _MakeCrcShiftTable32(kPolyCrc32, 80u);
 [[maybe_unused]] static constexpr DCrcShiftTable32 kCrc32CShift80 = _MakeCrcShiftTable32(kPolyCrc32C, 80u);
@@ -477,6 +477,7 @@ DUInt32 DChecksum::CRC32CUpdate(DUInt32 initCRC, const DVoid* pData, DSizeT nLen
     return _Crc32cArm64(crc, pBuf, nLen) ^ 0xFFFFFFFFu;
 #endif
 
+#if !defined(D_CRC_HW_ARM64)
     const DUInt32(&table)[8][256] = kCrc32CSlice.t;
     while (nLen >= 8)
     {
@@ -494,6 +495,7 @@ DUInt32 DChecksum::CRC32CUpdate(DUInt32 initCRC, const DVoid* pData, DSizeT nLen
         nLen--;
     }
     return crc ^ 0xFFFFFFFFu;
+#endif
 }
 
 DUInt32 DChecksum::CRC32C(const DVoid* pData, DSizeT nLen) noexcept

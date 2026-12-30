@@ -33,6 +33,22 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 option(BTCWIT_BUILD_TESTS      "Build BTCWit Wallet core unit tests and selftest" ON)
 option(BTCWIT_SANITIZERS       "Enable ASan + UBSan on GCC/Clang" OFF)
+option(BTCWIT_BUILD_LINUX_GUI  "Build native Linux GTK3 + WebKit2GTK desktop app when dependencies exist" ON)
+option(BTCWIT_REQUIRE_LINUX_GUI "Fail configure if Linux GTK3 + WebKit2GTK dependencies are missing" OFF)
+
+set(BTCWIT_HAS_LINUX_GUI FALSE)
+if(UNIX AND NOT APPLE AND BTCWIT_BUILD_LINUX_GUI)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(BTCWIT_LINUX_GUI QUIET IMPORTED_TARGET gtk+-3.0 webkit2gtk-4.1)
+        if(BTCWIT_LINUX_GUI_FOUND)
+            set(BTCWIT_HAS_LINUX_GUI TRUE)
+        endif()
+    endif()
+    if(BTCWIT_REQUIRE_LINUX_GUI AND NOT BTCWIT_HAS_LINUX_GUI)
+        message(FATAL_ERROR "BTCWIT_REQUIRE_LINUX_GUI=ON but gtk+-3.0 and webkit2gtk-4.1 were not found via pkg-config.")
+    endif()
+endif()
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 set_property(GLOBAL PROPERTY PREDEFINED_TARGETS_FOLDER "CMake")
@@ -190,8 +206,26 @@ elseif(APPLE AND NOT IOS)
         LPROJ_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/mac"
         SIGN_VAR BTCWIT_CODESIGN_ID
     )
+elseif(BTCWIT_HAS_LINUX_GUI)
+    add_executable(BTCWitWallet
+        src/platform/linux/main.cpp
+        src/platform/linux/WBHidLinux.cpp
+        src/platform/linux/WBTorLinux.cpp
+        ${_BTCWIT_SHELL_SRCS}
+        "${_BTCWIT_EMBED_CPP}"
+    )
+    target_include_directories(BTCWitWallet PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
+    target_link_libraries(BTCWitWallet PRIVATE
+        BTCWit::core
+        BTCWit::ui
+    )
+    set_target_properties(BTCWitWallet PROPERTIES OUTPUT_NAME "btcwit-wallet")
+    btcwit_set_folder("App" BTCWitWallet)
+    include(LinuxPackaging)
 else()
-    message(STATUS "BTCWitWallet desktop GUI skipped on Linux (core + HID unit tests built)")
+    message(STATUS "BTCWitWallet desktop GUI skipped on Linux (install libgtk-3-dev and libwebkit2gtk-4.1-dev to enable)")
 endif()
 
 if(BTCWIT_BUILD_TESTS AND TARGET BTCWitWallet)
@@ -205,6 +239,9 @@ message(STATUS "  Version   : ${PROJECT_VERSION}")
 message(STATUS "  Platform  : ${BTCWIT_PLATFORM}")
 message(STATUS "  Compiler  : ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "  Tests     : ${BTCWIT_BUILD_TESTS}")
+if(UNIX AND NOT APPLE)
+    message(STATUS "  Linux GUI : ${BTCWIT_HAS_LINUX_GUI}")
+endif()
 if(WIN32 AND MSVC)
     message(STATUS "  No-CRT    : ON (freestanding /NODEFAULTLIB + /Brepro)")
 endif()

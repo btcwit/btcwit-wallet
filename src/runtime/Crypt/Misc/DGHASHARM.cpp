@@ -35,11 +35,18 @@
     vst1q_u8(b, vrbitq_u8(vreinterpretq_u8_u64(v)));
 }
 
+[[maybe_unused]] static D_TARGET_CRYPTO uint64x2_t pmull_u64(uint64_t a, uint64_t b)
+{
+#if defined(D_CC_MSVC)
+    return vreinterpretq_u64_p128(vmull_p64(vcreate_p64(a), vcreate_p64(b)));
+#else
+    return vreinterpretq_u64_p128(vmull_p64((poly64_t)a, (poly64_t)b));
+#endif
+}
+
 [[maybe_unused]] static D_TARGET_CRYPTO uint64x2_t pmull_lo(uint64x2_t a, uint64x2_t b)
 {
-    poly64_t a_lo = (poly64_t)vgetq_lane_u64(a, 0);
-    poly64_t b_lo = (poly64_t)vgetq_lane_u64(b, 0);
-    return vreinterpretq_u64_p128(vmull_p64(a_lo, b_lo));
+    return pmull_u64(vgetq_lane_u64(a, 0), vgetq_lane_u64(b, 0));
 }
 
 [[maybe_unused]] static D_TARGET_CRYPTO uint64x2_t pmull_hi(uint64x2_t a, uint64x2_t b)
@@ -47,9 +54,7 @@
 #if defined(D_CC_GCC) || defined(D_CC_CLANG)
     return vreinterpretq_u64_p128(vmull_high_p64(vreinterpretq_p64_u64(a), vreinterpretq_p64_u64(b)));
 #else
-    poly64_t a_hi = (poly64_t)vgetq_lane_u64(a, 1);
-    poly64_t b_hi = (poly64_t)vgetq_lane_u64(b, 1);
-    return vreinterpretq_u64_p128(vmull_p64(a_hi, b_hi));
+    return pmull_u64(vgetq_lane_u64(a, 1), vgetq_lane_u64(b, 1));
 #endif
 }
 
@@ -75,18 +80,18 @@
 
 [[maybe_unused]] static D_TARGET_CRYPTO uint64x2_t Gf128Reduce(uint64x2_t lo, uint64x2_t hi)
 {
-    const poly64_t k87 = (poly64_t)0x87;
+    const uint64_t k87 = 0x87ULL;
     uint64x2_t z = vdupq_n_u64(0);
 
-    uint64x2_t t1 = vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(hi, 0), k87));
+    uint64x2_t t1 = pmull_u64(vgetq_lane_u64(hi, 0), k87);
     lo = veorq_u64(lo, t1);
 
-    uint64x2_t t2 = vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(hi, 1), k87));
+    uint64x2_t t2 = pmull_u64(vgetq_lane_u64(hi, 1), k87);
     uint64x2_t t2_lo = vextq_u64(z, t2, 1);
     uint64x2_t t2_hi = vextq_u64(t2, z, 1);
     lo = veorq_u64(lo, t2_lo);
 
-    uint64x2_t t3 = vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(t2_hi, 0), k87));
+    uint64x2_t t3 = pmull_u64(vgetq_lane_u64(t2_hi, 0), k87);
     lo = veorq_u64(lo, t3);
     return lo;
 }

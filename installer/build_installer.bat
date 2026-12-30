@@ -1,25 +1,37 @@
 @echo off
 REM BTCWit Wallet - Build Windows Installer (Inno Setup 6)
+REM   Usage: build_installer.bat [x64|arm64]
 REM   1) CMake builds Release BTCWitWallet.exe
-REM   2) Inno Setup (ISCC) compiles installer\BTCWitWallet.iss -> dist\BTCWitWallet-setup-<version>.exe
+REM   2) Inno Setup (ISCC) compiles installer\BTCWitWallet.iss -> dist\BTCWitWallet-setup-<version>-<arch>.exe
 
 setlocal
+set ARCH=%1
+if "%ARCH%"=="" set ARCH=x64
 set REPO=%~dp0..
 set ISS=%~dp0BTCWitWallet.iss
+set BDIR=%REPO%\build\win-ninja-%ARCH%
 
-echo [1/2] Building Release BTCWitWallet.exe ...
-if exist "%REPO%\build\win-ninja-x64\build.ninja" (
-  cmake --build "%REPO%\build\win-ninja-x64" --target BTCWitWallet --config Release
+echo [1/3] Building Release BTCWitWallet.exe (%ARCH%) ...
+if exist "%BDIR%\build.ninja" (
+  cmake --build "%BDIR%" --target BTCWitWallet --config Release
 ) else (
-  cmake -S "%REPO%" -B "%REPO%\build\win-ninja-x64" -G "Ninja Multi-Config"
+  if /I "%ARCH%"=="arm64" (
+    cmake -S "%REPO%" -B "%BDIR%" -G "Ninja Multi-Config" -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=ARM64
+  ) else (
+    cmake -S "%REPO%" -B "%BDIR%" -G "Ninja Multi-Config"
+  )
   if errorlevel 1 ( echo Configure failed. & exit /b 1 )
-  cmake --build "%REPO%\build\win-ninja-x64" --target BTCWitWallet --config Release
+  cmake --build "%BDIR%" --target BTCWitWallet --config Release
 )
 if errorlevel 1 ( echo Build failed. & exit /b 1 )
 
-echo [2/3] Running desktop app self-test ...
-"%REPO%\build\win-ninja-x64\Release\BTCWitWallet.exe" --selftest
-if errorlevel 1 ( echo Self-test failed. & exit /b 1 )
+if /I "%ARCH%"=="x64" (
+  echo [2/3] Running desktop app self-test ...
+  "%BDIR%\Release\BTCWitWallet.exe" --selftest
+  if errorlevel 1 ( echo Self-test failed. & exit /b 1 )
+) else (
+  echo [2/3] Skipping cross-compiled ARM64 execution on x64 host ...
+)
 
 echo [3/3] Locating Inno Setup compiler (ISCC) ...
 set ISCC=
@@ -35,7 +47,7 @@ if "%ISCC%"=="" (
 )
 echo   ISCC = %ISCC%
 
-"%ISCC%" "%ISS%"
+"%ISCC%" /DTargetArch=%ARCH% "%ISS%"
 if errorlevel 1 ( echo Packaging failed. & exit /b 3 )
 
 echo.

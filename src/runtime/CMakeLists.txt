@@ -228,7 +228,13 @@ else()
 endif()
 
 if(WIN32 AND MSVC)
-    enable_language(ASM_MASM)
+    set(_BTCWIT_WIN_ARM64 FALSE)
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64|ARM64EC)$"
+       OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^(ARM64|ARM64EC)$"
+       OR CMAKE_C_COMPILER_ARCHITECTURE_ID MATCHES "^(ARM64|ARM64EC)$")
+        set(_BTCWIT_WIN_ARM64 TRUE)
+    endif()
+
     target_compile_definitions(btcwit_runtime PUBLIC DREAM_NO_CRT)
     target_compile_options(btcwit_runtime PUBLIC
         "$<$<COMPILE_LANGUAGE:C,CXX>:/GS>"
@@ -236,9 +242,14 @@ if(WIN32 AND MSVC)
         "$<$<COMPILE_LANGUAGE:C,CXX>:/GR->"
         "$<$<COMPILE_LANGUAGE:CXX>:/Zc:threadSafeInit->"
     )
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    if(_BTCWIT_WIN_ARM64)
+        enable_language(ASM_MARMASM)
+        target_sources(btcwit_runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Base/Allocator/DChkStk_arm64.asm)
+    elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        enable_language(ASM_MASM)
         target_sources(btcwit_runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Base/Allocator/DChkStk_x64.asm)
     else()
+        enable_language(ASM_MASM)
         target_sources(btcwit_runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Base/Allocator/DCRTHelpers_x86.asm)
     endif()
     target_sources(btcwit_runtime PRIVATE

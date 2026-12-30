@@ -469,6 +469,64 @@ DBool DUIClipboard::HasText()
 // Linux 桌面 (X11) 实装走 UICore/DUIClipboardX11.cpp (CLIPBOARD selection)。
 // 那边连不上 X 显示时自己退回下面这份进程内假剪贴板的同一套存储。
 
+#elif defined(BUILD_FOR_LINUX) && defined(BTCWIT_LINUX_GTK_WEBKIT)
+
+extern DBool _DLinuxGtkSetClipboardText(DCStr utf8);
+extern DBool _DLinuxGtkGetClipboardText(DStringA& out);
+
+DBool DUIClipboard::SetText(DStringA text)
+{
+    if (g_testMode) return _TestSetText(text);
+    g_inProcessClipboard = text;
+    if (_DLinuxGtkSetClipboardText(text.GetStr())) return true;
+    return true;
+}
+DBool DUIClipboard::SetSensitiveText(DStringA text)
+{
+    if (g_testMode)
+    {
+        DBool ok = _TestSetText(text);
+        text.Zero();
+        text.Empty();
+        return ok;
+    }
+    g_inProcessClipboard.Zero();
+    g_inProcessClipboard.Empty();
+    if (!_DLinuxGtkSetClipboardText(text.GetStr()))
+    {
+        _TestSetText(text);
+    }
+    text.Zero();
+    text.Empty();
+    return true;
+}
+DStringA DUIClipboard::GetText()
+{
+    if (g_testMode) return _TestGetText();
+    DStringA out;
+    if (_DLinuxGtkGetClipboardText(out)) return out;
+    return _TestGetText();
+}
+DBool DUIClipboard::SetImage(const DByte* rgba, DInt32 w, DInt32 h)
+{
+    return g_testMode ? _TestSetImage(rgba, w, h) : false;
+}
+DBool DUIClipboard::GetImage(DBuffer* outRgba, DInt32* outW, DInt32* outH)
+{
+    return g_testMode ? _TestGetImage(outRgba, outW, outH) : false;
+}
+DBool DUIClipboard::HasImage()
+{
+    return g_testMode ? _TestHasImage() : false;
+}
+DBool DUIClipboard::HasText()
+{
+    if (g_testMode) return _TestHasText();
+    DStringA out;
+    if (_DLinuxGtkGetClipboardText(out)) return !out.IsEmpty();
+    return _TestHasText();
+}
+
 #else
 
 // Android / Headless: 进程内缓存. 不跨进程.

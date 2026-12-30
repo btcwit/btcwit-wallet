@@ -225,9 +225,18 @@ static DVoid PolyvalDotSwCT(const DByte a[16], const DByte b[16], DByte out[16])
 #define D_TARGET_SIV_PMULL
 #endif
 
+[[maybe_unused]] static D_TARGET_SIV_PMULL uint64x2_t siv_pmull_u64(uint64_t a, uint64_t b)
+{
+#if defined(D_CC_MSVC)
+    return vreinterpretq_u64_p128(vmull_p64(vcreate_p64(a), vcreate_p64(b)));
+#else
+    return vreinterpretq_u64_p128(vmull_p64((poly64_t)a, (poly64_t)b));
+#endif
+}
+
 [[maybe_unused]] static D_TARGET_SIV_PMULL uint64x2_t siv_pmull_lo(uint64x2_t a, uint64x2_t b)
 {
-    return vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(a, 0), (poly64_t)vgetq_lane_u64(b, 0)));
+    return siv_pmull_u64(vgetq_lane_u64(a, 0), vgetq_lane_u64(b, 0));
 }
 
 [[maybe_unused]] static D_TARGET_SIV_PMULL uint64x2_t siv_pmull_hi(uint64x2_t a, uint64x2_t b)
@@ -235,7 +244,7 @@ static DVoid PolyvalDotSwCT(const DByte a[16], const DByte b[16], DByte out[16])
 #if defined(D_CC_GCC) || defined(D_CC_CLANG)
     return vreinterpretq_u64_p128(vmull_high_p64(vreinterpretq_p64_u64(a), vreinterpretq_p64_u64(b)));
 #else
-    return vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(a, 1), (poly64_t)vgetq_lane_u64(b, 1)));
+    return siv_pmull_u64(vgetq_lane_u64(a, 1), vgetq_lane_u64(b, 1));
 #endif
 }
 
@@ -257,15 +266,15 @@ static DVoid PolyvalDotSwCT(const DByte a[16], const DByte b[16], DByte out[16])
 
 [[maybe_unused]] static D_TARGET_SIV_PMULL uint64x2_t PolyvalMontReduce_ARM(uint64x2_t lo, uint64x2_t hi)
 {
-    const poly64_t kC2 = (poly64_t)0xC200000000000000ULL;
+    const uint64_t kC2 = 0xC200000000000000ULL;
     uint64x2_t z = vdupq_n_u64(0);
 
-    uint64x2_t t0 = vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(lo, 0), kC2));
+    uint64x2_t t0 = siv_pmull_u64(vgetq_lane_u64(lo, 0), kC2);
     uint64x2_t mid = vextq_u64(lo, hi, 1);  // [d1, d2]
     mid = veorq_u64(mid, t0);
     mid = veorq_u64(mid, vextq_u64(z, lo, 1));  // [d1', d2']
 
-    uint64x2_t t1 = vreinterpretq_u64_p128(vmull_p64((poly64_t)vgetq_lane_u64(mid, 0), kC2));
+    uint64x2_t t1 = siv_pmull_u64(vgetq_lane_u64(mid, 0), kC2);
     uint64x2_t d2_d3 = vsetq_lane_u64(vgetq_lane_u64(hi, 1), vextq_u64(mid, z, 1), 1);  // [d2', d3]
     uint64x2_t res = veorq_u64(d2_d3, t1);
     res = veorq_u64(res, vextq_u64(z, mid, 1));

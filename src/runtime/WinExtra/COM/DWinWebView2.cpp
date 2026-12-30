@@ -456,7 +456,9 @@ static DVoid _BuildEngineDllCandidate(WCHAR* out, DInt32 cap, const WCHAR* verDi
     _WCat(out, cap, verDir);
     DInt32 n = _WLen(out);
     if (n > 0 && out[n - 1] != L'\\' && out[n - 1] != L'/') _WCat(out, cap, L"\\");
-#if defined(TARGET_64BIT)
+#if defined(_M_ARM64) || defined(__aarch64__)
+    _WCat(out, cap, L"EBWebView\\arm64\\EmbeddedBrowserWebView.dll");
+#elif defined(TARGET_64BIT)
     _WCat(out, cap, L"EBWebView\\x64\\EmbeddedBrowserWebView.dll");
 #else
     _WCat(out, cap, L"EBWebView\\x86\\EmbeddedBrowserWebView.dll");

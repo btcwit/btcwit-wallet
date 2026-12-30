@@ -2044,6 +2044,23 @@ DVoid* DStdLib::memcpy(DVoid* dest, const DVoid* src, DSizeT count)
     }
     __movsb((unsigned char*)dest, (const unsigned char*)src, count);
     return dest;
+#elif defined(DREAM_NO_CRT) && defined(_MSC_VER) && (defined(_M_ARM64) || defined(_M_ARM64EC))
+    // MSVC ARM64 no-CRT: use __iso_volatile_* so /O2 idiom recognition never emits recursive bl memcpy.
+    volatile __int8* d = (volatile __int8*)dest;
+    const volatile __int8* s = (const volatile __int8*)src;
+    while (count >= 8)
+    {
+        __iso_volatile_store64((volatile __int64*)d, __iso_volatile_load64((const volatile __int64*)s));
+        d += 8;
+        s += 8;
+        count -= 8;
+    }
+    while (count > 0)
+    {
+        __iso_volatile_store8(d++, __iso_volatile_load8(s++));
+        --count;
+    }
+    return dest;
 #else
     DByte* d = (DByte*)dest;
     const DByte* s = (const DByte*)src;
@@ -2108,6 +2125,40 @@ DVoid* DStdLib::memmove(DVoid* dest, const DVoid* src, DSizeT count)
         __movsb(d, s, count);
     }
     return dest;
+#elif defined(DREAM_NO_CRT) && defined(_MSC_VER) && (defined(_M_ARM64) || defined(_M_ARM64EC))
+    // MSVC ARM64 no-CRT: use __iso_volatile_* so /O2 idiom recognition never emits recursive bl memmove.
+    volatile __int8* d = (volatile __int8*)dest;
+    const volatile __int8* s = (const volatile __int8*)src;
+    if (s < d && d < s + count)
+    {
+        while (count >= 8)
+        {
+            count -= 8;
+            __iso_volatile_store64((volatile __int64*)(d + count),
+                                   __iso_volatile_load64((const volatile __int64*)(s + count)));
+        }
+        while (count > 0)
+        {
+            --count;
+            __iso_volatile_store8(d + count, __iso_volatile_load8(s + count));
+        }
+    }
+    else
+    {
+        while (count >= 8)
+        {
+            __iso_volatile_store64((volatile __int64*)d, __iso_volatile_load64((const volatile __int64*)s));
+            d += 8;
+            s += 8;
+            count -= 8;
+        }
+        while (count > 0)
+        {
+            __iso_volatile_store8(d++, __iso_volatile_load8(s++));
+            --count;
+        }
+    }
+    return dest;
 #else
     DChar* sc1 = (DChar*)dest;
     const DChar* sc2 = (const DChar*)src;
@@ -2158,6 +2209,23 @@ DVoid* DStdLib::memset(DVoid* dest, DInt32 c, DSizeT count)
     // idiom recognition 改写成 call memset, 经 DCRTStubs 转发桩成环). intrinsic
     // 不参与 idiom recognition, 函数保持 /O2. 见上方守卫注释.
     __stosb((unsigned char*)dest, (unsigned char)c, count);
+    return dest;
+#elif defined(DREAM_NO_CRT) && defined(_MSC_VER) && (defined(_M_ARM64) || defined(_M_ARM64EC))
+    // MSVC ARM64 no-CRT: use __iso_volatile_* so /O2 idiom recognition never emits recursive bl memset.
+    const DByte uc = (DByte)c;
+    const __int64 word = (__int64)((DUInt64)uc * 0x0101010101010101ULL);
+    volatile __int8* p = (volatile __int8*)dest;
+    while (count >= 8)
+    {
+        __iso_volatile_store64((volatile __int64*)p, word);
+        p += 8;
+        count -= 8;
+    }
+    while (count > 0)
+    {
+        __iso_volatile_store8(p++, (__int8)uc);
+        --count;
+    }
     return dest;
 #else
     const DByte uc = (DByte)c;

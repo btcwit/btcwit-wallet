@@ -40,6 +40,7 @@ desktop.ini
 # Runtime / selftest / local secrets (NEVER commit wallet data or logs)
 *_selftest.txt
 *.png
+!src/platform/linux/icons/**/*.png
 *.lpvault
 *.btcwitvault
 wallets.json

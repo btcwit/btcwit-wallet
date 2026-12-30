@@ -11,6 +11,7 @@ if(MSVC)
         "$<$<COMPILE_LANGUAGE:C,CXX>:/wd4996>"
         "$<$<COMPILE_LANGUAGE:C,CXX>:/wd4390>"
         "$<$<COMPILE_LANGUAGE:C,CXX>:/wd4100>"
+        "$<$<COMPILE_LANGUAGE:C,CXX>:/wd4324>"
         "$<$<COMPILE_LANGUAGE:C,CXX>:/MP>"
         "$<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>"
         "$<$<COMPILE_LANGUAGE:C,CXX>:/Gw>"

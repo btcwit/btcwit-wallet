@@ -29,6 +29,12 @@ else()
     list(APPEND BTCWIT_UI_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/UICore/DUIDialogLinux.cpp
     )
+    if(BTCWIT_HAS_LINUX_GUI)
+        list(APPEND BTCWIT_UI_SOURCES
+            ${CMAKE_CURRENT_SOURCE_DIR}/UIWeb/DLinuxWebView.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/UIWeb/DWebShellAppLinux.cpp
+        )
+    endif()
 endif()
 
 add_library(btcwit_ui STATIC ${BTCWIT_UI_SOURCES})
@@ -38,6 +44,10 @@ target_include_directories(btcwit_ui PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 target_link_libraries(btcwit_ui PUBLIC BTCWit::runtime)
+if(BTCWIT_HAS_LINUX_GUI)
+    target_link_libraries(btcwit_ui PUBLIC PkgConfig::BTCWIT_LINUX_GUI)
+    target_compile_definitions(btcwit_ui PUBLIC BTCWIT_LINUX_GTK_WEBKIT=1)
+endif()
 
 set_target_properties(btcwit_ui PROPERTIES
     OUTPUT_NAME btcwit_ui
