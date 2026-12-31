@@ -65,12 +65,14 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-ShowLanguageDialog=auto
+ShowLanguageDialog=yes
 ArchitecturesAllowed={#MyArchAllowed}
 ArchitecturesInstallIn64BitMode={#MyArchInstall64}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "Languages\ChineseSimplified.isl"
+Name: "chinesetraditional"; MessagesFile: "Languages\ChineseTraditional.isl"
 #if FileExists(CompilerPath + "Languages\Arabic.isl")
 Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 #endif

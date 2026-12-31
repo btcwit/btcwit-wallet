@@ -5,6 +5,13 @@ All notable changes to **BTCWit Wallet** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-31
+
+### Added
+- **Windows Installer Simplified & Traditional Chinese Support**:
+  - Bundled complete UTF-8 Inno Setup 6.5+ localization packs for Simplified Chinese (`installer/Languages/ChineseSimplified.isl`) and Traditional Chinese (`installer/Languages/ChineseTraditional.isl`).
+  - Enabled the Inno Setup language selection dialog (`ShowLanguageDialog=yes`) with automatic OS language pre-selection across 29 installer languages, including Simplified Chinese and Traditional Chinese.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

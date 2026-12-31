@@ -140,7 +140,7 @@ function showAboutModal() {
       app: "btcwitwallet",
       name: "BTCWit Wallet",
       badge: "BTC",
-      version: "1.1.0",
+      version: "1.1.1",
       dataDir: "BTCWitWallet",
       tagline: "Self-custodial open-source native Bitcoin desktop wallet (SegWit / Taproot / Multisig / PSBT / Miniscript)",
       features: ["BIP-39/32/44/49/84/86/48/85 HD, Watch-Only, P2WSH Multisig & Miniscript/Tapscript vaults", "BIP-174/370 PSBT, USB Hardware Wallets (Coldcard / Trezor / Ledger / BitBox02), BBQr & BC-UR 2.0 Air-Gap", "MuSig2 (BIP-327), Silent Payments (BIP-352), PayJoin (BIP-78/77), CoinJoin/Stonewall & Neutrino SPV", "Post-quantum hybrid .btcwitvault backup (X-Wing KEM + Argon2id + AES-256-GCM-SIV + ML-DSA-65/SLH-DSA)"],
