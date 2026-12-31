@@ -5,6 +5,11 @@ All notable changes to **BTCWit Wallet** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-31
+
+### Fixed
+- **Send Amount Input Layout**: Converted `.amount-box` into a unified flex input group so the `BTC` unit label never overlaps the `Max` button across all 20 languages (including CJK and RTL layouts).
+
 ## [1.1.1] - 2026-12-31
 
 ### Added

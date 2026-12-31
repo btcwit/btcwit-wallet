@@ -861,9 +861,33 @@ body.mac .titlebar-left { padding-left: 72px; }
 .fee-rate { font-size: 14px; font-weight: 700; color: var(--accent); font-family: Consolas, monospace; }
 .fee-eta { font-size: 11px; color: var(--muted); }
 
-.amount-box { position: relative; display: flex; align-items: center; }
-.amount-box .input { padding-right: 68px; font-size: 15px; font-weight: 600; }
-.amount-unit { position: absolute; right: 12px; font-size: 12px; font-weight: 700; color: var(--accent); pointer-events: none; }
+.amount-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding-right: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.amount-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.amount-box .input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding-right: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.amount-box .input:focus { border: none; box-shadow: none; }
+.amount-box .btn { flex-shrink: 0; }
+.amount-unit { font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; user-select: none; }
 .valid-pill { font-size: 11.5px; font-weight: 500; }
 .valid-pill.ok { color: var(--ok); }
 .valid-pill.err { color: var(--err); }
@@ -1541,6 +1565,8 @@ body.light .label-pill { background: rgba(147, 51, 234, 0.12); color: #7e22ce; }
 [dir="rtl"] .wallet-item { text-align: right; }
 [dir="rtl"] .balance-wrap { margin-left: 0; margin-right: auto; }
 [dir="rtl"] .win-btns { margin-left: 0; margin-right: 6px; direction: ltr; }
+[dir="rtl"] .amount-box { padding-right: 0; padding-left: 12px; }
+[dir="rtl"] .amount-box .input { padding-right: 12px; padding-left: 6px; }
 [dir="rtl"] .drawer {
   right: auto;
   left: 0;

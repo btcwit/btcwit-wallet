@@ -93,7 +93,7 @@
     }
     const name = opts.name || 'BTCWit Wallet';
     const badge = opts.badge || 'BTC';
-    const ver = String(opts.version || '1.1.1').replace(/^[vV]/, '');
+    const ver = String(opts.version || '1.1.2').replace(/^[vV]/, '');
     const tagline = tr(opts.tagline || 'Self-custodial open-source native Bitcoin desktop wallet');
     const fallbackUrl = 'https://github.com/btcwit/btcwit-wallet';
     const rawUrl = opts.url || fallbackUrl;

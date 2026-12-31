@@ -15,7 +15,7 @@ if(POLICY CMP0167)
 endif()
 
 project(BTCWitWallet
-    VERSION     1.1.1
+    VERSION     1.1.2
     DESCRIPTION "Self-custodial open-source native Bitcoin desktop wallet"
     LANGUAGES   C CXX
 )
