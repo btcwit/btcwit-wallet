@@ -58,6 +58,7 @@ DInt32 WBBridge::RunSelfTest(DCStr outPath)
         DStdLib::strstr(embeddedHtml.GetStr(), "<style>") != NULL &&
         DStdLib::strstr(embeddedHtml.GetStr(), "openAboutModal") != NULL &&
         DStdLib::strstr(embeddedHtml.GetStr(), "BTCWitQrDecoder") != NULL &&
+        DStdLib::strstr(embeddedHtml.GetStr(), "BTCWitI18n") != NULL &&
         DStdLib::strstr(embeddedHtml.GetStr(), "NET_LOG_TRIGGERS") != NULL &&
         DStdLib::strstr(embeddedHtml.GetStr(), "styles/app.css") == NULL &&
         DStdLib::strstr(embeddedHtml.GetStr(), "js/app-bundle.js") == NULL)

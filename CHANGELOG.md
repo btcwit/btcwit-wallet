@@ -5,6 +5,16 @@ All notable changes to **BTCWit Wallet** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+- **Full Multi-Language Switching (20 Languages + Auto OS Detection)**:
+  - Live instant language switcher in the titlebar supporting **20 major languages** plus automatic OS locale detection (`Auto (System)`): English, Simplified Chinese (`zh-CN`), Traditional Chinese (`zh-TW`), Japanese (`ja`), Korean (`ko`), Spanish (`es`), French (`fr`), German (`de`), Brazilian Portuguese (`pt-BR`), Russian (`ru`), Italian (`it`), Dutch (`nl`), Polish (`pl`), Turkish (`tr`), Vietnamese (`vi`), Thai (`th`), Indonesian (`id`), Ukrainian (`uk`), Arabic (`ar`), and Hindi (`hi`).
+  - Full Right-to-Left (RTL) layout mirroring for Arabic (`dir="rtl"`) while keeping Bitcoin addresses, transaction hex, PSBT payloads, amounts, and mnemonics strictly Left-to-Right (`unicode-bidi: isolate`).
+  - Native C++ persistence across restarts via `app.getLang` / `app.setLang` stored in `wallets.json` and OS locale detection via `DBaseAPI::GetUILanguage` (Windows, macOS, and Linux).
+  - Zero external CDN requests: all 20 language packs are compiled directly into the standalone desktop binary.
+  - Multi-language Inno Setup 6 Windows installer wizard (`ShowLanguageDialog=auto`) across 25+ built-in installer languages.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added

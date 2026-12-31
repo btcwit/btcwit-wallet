@@ -37,7 +37,7 @@ function walkFiles(dir, exts, out = []) {
 // 1. Modular Web UI JS & CSS Syntax / Hygiene Checks
 // ============================================================================
 const JS_ORDER = [
-  'state.js', 'api.js', 'modals.js', 'wallet.js', 'transfer.js',
+  'state.js', 'i18n-packs.js', 'i18n.js', 'api.js', 'modals.js', 'wallet.js', 'transfer.js',
   'psbt.js', 'privacy.js', 'scripts.js', 'qr-codec.js', 'tools.js', 'app.js'
 ];
 const jsDir = path.join(ROOT, 'src', 'web', 'js');
@@ -245,6 +245,55 @@ for (const tc of qrVectors) {
   }
   const rNoisy = decoder.decodeImageData({ data: noisy, width: w, height: h });
   check(rNoisy && rNoisy.data === text, 'QR Reed-Solomon error correction decode failed');
+}
+
+// ============================================================================
+// 5. Multi-Language i18n Pack Integrity, Resolution & RTL Tests
+// ============================================================================
+{
+  const i18nPacksSrc = fs.readFileSync(path.join(jsDir, 'i18n-packs.js'), 'utf8');
+  const i18nEngineSrc = fs.readFileSync(path.join(jsDir, 'i18n.js'), 'utf8');
+  const i18nSandbox = {
+    window: {},
+    navigator: { language: 'en-US' },
+    Map, Set, Array, String, Number, Object, RegExp, Promise, WeakMap,
+    call: () => Promise.resolve({})
+  };
+  vm.createContext(i18nSandbox);
+  vm.runInContext(i18nPacksSrc + '\n' + i18nEngineSrc + '\nthis.__i18n = { I18N_LANGS, I18N_STRINGS, I18N_PACKS, api: window.BTCWitI18n };', i18nSandbox);
+  const { I18N_LANGS, I18N_STRINGS, I18N_PACKS, api } = i18nSandbox.__i18n;
+
+  check(Array.isArray(I18N_LANGS) && I18N_LANGS.length === 20, `Expected 20 languages, got ${I18N_LANGS && I18N_LANGS.length}`);
+  check(Array.isArray(I18N_STRINGS) && I18N_STRINGS.length >= 1000, `Expected >= 1000 master strings, got ${I18N_STRINGS && I18N_STRINGS.length}`);
+  for (const lang of I18N_LANGS) {
+    if (lang.code === 'en') continue;
+    const pack = I18N_PACKS[lang.code];
+    check(Array.isArray(pack) && pack.length === I18N_STRINGS.length, `Locale ${lang.code} length mismatch (${pack && pack.length} vs ${I18N_STRINGS.length})`);
+    const nonEmpty = pack ? pack.filter(s => typeof s === 'string' && s.length > 0).length : 0;
+    check(nonEmpty >= Math.floor(I18N_STRINGS.length * 0.85), `Locale ${lang.code} has too few translated entries (${nonEmpty}/${I18N_STRINGS.length})`);
+  }
+
+  check(api.resolveLang('auto', 'zh-Hans-CN') === 'zh-CN', 'resolveLang zh-Hans-CN -> zh-CN');
+  check(api.resolveLang('auto', 'zh_TW.UTF-8') === 'zh-TW', 'resolveLang zh_TW.UTF-8 -> zh-TW');
+  check(api.resolveLang('auto', 'zh-HK') === 'zh-TW', 'resolveLang zh-HK -> zh-TW');
+  check(api.resolveLang('auto', 'ja-JP') === 'ja', 'resolveLang ja-JP -> ja');
+  check(api.resolveLang('auto', 'pt-PT') === 'pt-BR', 'resolveLang pt-PT -> pt-BR');
+  check(api.resolveLang('auto', 'ar-SA') === 'ar', 'resolveLang ar-SA -> ar');
+  check(api.resolveLang('auto', 'xx-ZZ') === 'en', 'resolveLang unknown -> en');
+  check(api.resolveLang('de', 'ja-JP') === 'de', 'explicit locale overrides system locale');
+  check(api.isRtl('ar') === true && api.isRtl('en') === false && api.isRtl('zh-CN') === false, 'RTL detection for ar only');
+
+  api.applyLanguage('zh-CN', false);
+  check(api.getCurrentLang() === 'zh-CN', 'applyLanguage sets zh-CN');
+  check(api.t('Create Wallet') !== 'Create Wallet', 'zh-CN translates Create Wallet');
+  check(api.t('Word #7').includes('7') && api.t('Word #7') !== 'Word #7', 'zh-CN translates template Word #7');
+  check(api.t('Copied Address') !== 'Copied Address', 'zh-CN translates dynamic Copied Address');
+
+  api.applyLanguage('ar', false);
+  check(api.isRtl() === true && api.t('Send') !== 'Send', 'ar sets RTL and translates Send');
+
+  api.applyLanguage('en', false);
+  check(api.t('Create Wallet') === 'Create Wallet', 'en restores exact English');
 }
 
 console.log(`BTCWitWallet web_ui_test: ${passed}/${passed + failed} assertions passed (RPCs=${boundRpcs.size}, DOM IDs=${idCounts.size})`);

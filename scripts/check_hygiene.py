@@ -43,6 +43,12 @@ ENGLISH_ONLY_FILES = [
     'CONTRIBUTING.md',
 ]
 
+# Dedicated i18n locale dictionary file: allowed to contain non-English translations
+# (still checked for UTF-8, no BOM, and zero private brand leaks).
+I18N_DICTIONARY_FILES = {
+    'src/web/js/i18n-packs.js',
+}
+
 # Directories where all C/C++/ObjC++ string literals must be English-only (comments excluded)
 USER_FACING_CPP_DIRS = [
     'src/core',
@@ -177,14 +183,14 @@ def main():
     for doc in ('README.md', 'SECURITY.md', 'THREAT_MODEL.md', 'CONTRIBUTING.md', 'CMakeLists.txt'):
         check_bom_and_brands(doc)
 
-    # Check all web assets (HTML/CSS/JS) under src/web are English-only
+    # Check all web assets (HTML/CSS/JS) under src/web are English-only (except dedicated locale pack)
     web_dir = os.path.join(ROOT, 'src/web')
     if os.path.isdir(web_dir):
         for dirpath, _, filenames in os.walk(web_dir):
             for fn in filenames:
                 if fn.endswith(('.html', '.css', '.js', '.mjs')):
                     rel = os.path.relpath(os.path.join(dirpath, fn), ROOT).replace('\\', '/')
-                    if rel not in ENGLISH_ONLY_FILES:
+                    if rel not in ENGLISH_ONLY_FILES and rel not in I18N_DICTIONARY_FILES:
                         check_no_cjk_file(rel)
 
     for rel in ENGLISH_ONLY_FILES:

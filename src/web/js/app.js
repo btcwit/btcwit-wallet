@@ -22,6 +22,13 @@ function bindEvents() {
   document.getElementById("btnWinMax").addEventListener("click", () => call("win.max"));
   document.getElementById("btnWinClose").addEventListener("click", () => call("win.close"));
   document.getElementById("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+  const langSel = document.getElementById("langSelect");
+  if (langSel) {
+    langSel.addEventListener("change", e => {
+      applyLanguage(e.target.value, true);
+      showToast("Language updated");
+    });
+  }
   document.getElementById("drawerToggleBtn").addEventListener("click", () => {
     setDrawerOpen(!document.getElementById("inspectorDrawer").classList.contains("open"));
   });
@@ -1446,6 +1453,9 @@ async function init() {
   try {
     const ch = await call("win.chrome");
     if (ch && ch.native) document.body.classList.add("mac");
+  } catch (_) {}
+  try {
+    await initI18n();
   } catch (_) {}
   try {
     const cs = await call("web3.chains");

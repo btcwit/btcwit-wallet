@@ -5,12 +5,12 @@
 //
 
 #define WB_VER_MAJOR 1
-#define WB_VER_MINOR 0
+#define WB_VER_MINOR 1
 #define WB_VER_PATCH 0
 
-#define WB_VER_FILEVER 1, 0, 0, 0
-#define WB_VER_DOTSTR "1.0.0"
-#define WB_VER_STR "1.0.0"
+#define WB_VER_FILEVER 1, 1, 0, 0
+#define WB_VER_DOTSTR "1.1.0"
+#define WB_VER_STR "1.1.0"
 
 #define WB_COMPANY "BTCWit Contributors"
 

@@ -109,12 +109,12 @@ function satsToBtcText(sats) {
 }
 
 function showToast(msg) {
-  const t = document.getElementById("toast");
-  if (!t) return;
-  t.textContent = msg;
-  t.classList.add("on");
+  const toastEl = document.getElementById("toast");
+  if (!toastEl) return;
+  toastEl.textContent = (typeof t === "function") ? t(msg) : msg;
+  toastEl.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("on"), 2400);
+  toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2400);
 }
 
 function renderAddrEdgeHtml(addr) {
@@ -145,9 +145,9 @@ async function copyText(text, label, sensitive) {
           if (res && res.cleared) showToast("Sensitive clipboard data cleared automatically");
         }).catch(() => {});
       }, 45000);
-      showToast("Securely copied" + (label ? " " + label : "") + " (clipboard auto-clears in 45s)");
+      showToast(label ? t("Securely copied {label} (clipboard auto-clears in 45s)", { label: t(label) }) : t("Securely copied"));
     } else {
-      showToast("Copied" + (label ? " " + label : ""));
+      showToast(label ? t("Copied {label}", { label: t(label) }) : t("Copied"));
     }
   } catch (_) {
     if (isSens) {

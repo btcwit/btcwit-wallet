@@ -1857,6 +1857,67 @@ static DVoid _OnCrashClear(DCStr, DWebReply rep, DVoid*)
     rep.Resolve("{\"ok\":true}");
 }
 
+static DBool _IsAllowedUiLangTag(DCStr tag)
+{
+    if (!tag || !tag[0]) return false;
+    static const char* const kAllowed[] = {
+        "auto", "en",    "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt-BR",
+        "ru",   "it",    "nl",    "pl",    "tr", "vi", "th", "id", "uk", "ar", "hi",
+    };
+    for (DInt32 i = 0; i < (DInt32)(sizeof(kAllowed) / sizeof(kAllowed[0])); ++i)
+    {
+        if (DStdLib::strcmp(tag, kAllowed[i]) == 0) return true;
+    }
+    return false;
+}
+
+static DStringA _GetSystemUiLangTag()
+{
+    char sysBuf[64];
+    DStdLib::memset(sysBuf, 0, sizeof(sysBuf));
+    if (DBaseAPI::GetUILanguage(sysBuf, (DInt32)sizeof(sysBuf)) && sysBuf[0])
+    {
+        return DStringA(sysBuf);
+    }
+    return DStringA("en");
+}
+
+static DVoid _OnGetLang(DCStr, DWebReply rep, DVoid*)
+{
+    DStringA saved = WBStore::LangTag();
+    if (!_IsAllowedUiLangTag(saved.GetStr())) saved = DStringA("auto");
+    DStringA sys = _GetSystemUiLangTag();
+    DStringA j("{\"lang\":\"");
+    j.Append(HAJson::Esc(saved));
+    j.Append("\",\"systemLang\":\"");
+    j.Append(HAJson::Esc(sys));
+    j.Append("\"}");
+    rep.Resolve(j.GetStr());
+}
+
+static DVoid _OnSetLang(DCStr args, DWebReply rep, DVoid*)
+{
+    DStringA tag = HAJson::Str(args ? args : "", "lang");
+    if (!_IsAllowedUiLangTag(tag.GetStr()))
+    {
+        rep.Reject("EINVALID", "Unsupported language tag");
+        return;
+    }
+    if (!WBStore::SetLangTag(tag.GetStr()))
+    {
+        rep.Reject("EIO", "Failed to save language preference");
+        return;
+    }
+    DI18N::SetLang(DI18N::FromTag(tag.GetStr()));
+    DStringA sys = _GetSystemUiLangTag();
+    DStringA j("{\"ok\":true,\"lang\":\"");
+    j.Append(HAJson::Esc(tag));
+    j.Append("\",\"systemLang\":\"");
+    j.Append(HAJson::Esc(sys));
+    j.Append("\"}");
+    rep.Resolve(j.GetStr());
+}
+
 
 static DVoid _OnChains(DCStr, DWebReply rep, DVoid*)
 {
@@ -3238,6 +3299,8 @@ DVoid BindCoreHandlers(DWebView* web)
     web->Bind("app.openUrl", _OnOpenUrl, NULL);
     web->Bind("app.crashStatus", _OnCrashStatus, NULL);
     web->Bind("app.crashClear", _OnCrashClear, NULL);
+    web->Bind("app.getLang", _OnGetLang, NULL);
+    web->Bind("app.setLang", _OnSetLang, NULL);
     web->Bind("web3.copyText", _OnCopyText, NULL);
     web->Bind("web3.clearClipboardIfMatch", _OnClearClipboardIfMatch, NULL);
     web->Bind("web3.validateAddress", _OnValidateAddress, NULL);

@@ -9,6 +9,13 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function tr(s, vars) {
+    if (window.BTCWitI18n && typeof window.BTCWitI18n.t === 'function') {
+      return window.BTCWitI18n.t(s, vars);
+    }
+    return String(s == null ? '' : s);
+  }
+
   let _aboutUrlFn = null;
   let _aboutUrl = 'https://github.com/btcwit/btcwit-wallet';
 
@@ -86,8 +93,8 @@
     }
     const name = opts.name || 'BTCWit Wallet';
     const badge = opts.badge || 'BTC';
-    const ver = String(opts.version || '1.0.0').replace(/^[vV]/, '');
-    const tagline = opts.tagline || 'Self-custodial open-source native Bitcoin desktop wallet';
+    const ver = String(opts.version || '1.1.0').replace(/^[vV]/, '');
+    const tagline = tr(opts.tagline || 'Self-custodial open-source native Bitcoin desktop wallet');
     const fallbackUrl = 'https://github.com/btcwit/btcwit-wallet';
     const rawUrl = opts.url || fallbackUrl;
     const url = _isSafeHttpsUrl(rawUrl) ? rawUrl.trim() : fallbackUrl;
@@ -96,13 +103,13 @@
     _aboutUrlFn = typeof opts.onOpenUrl === 'function' ? opts.onOpenUrl : null;
 
     const featsHtml = feats.length > 0
-      ? `<div class="lp-about-feats">${feats.map(f => `<div>• ${esc(f)}</div>`).join('')}</div>`
+      ? `<div class="lp-about-feats">${feats.map(f => `<div>• ${esc(tr(f))}</div>`).join('')}</div>`
       : '';
 
     bd.innerHTML = `
 <div class="lp-about-dialog">
   <div class="lp-about-hdr">
-    <span class="lp-about-hdr-title">About ${esc(name)}</span>
+    <span class="lp-about-hdr-title">${esc(tr('About {name}', { name }))}</span>
     <button class="lp-about-close" data-action="close-about">✕</button>
   </div>
   <div class="lp-about-body">
@@ -116,22 +123,22 @@
     ${featsHtml}
     <div class="lp-about-site">
       <div style="min-width:0;">
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">Open-Source Repository</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">${esc(tr('Open-Source Repository'))}</div>
         <span class="lp-about-site-url" data-action="open-site">${esc(url)}</span>
       </div>
       <button class="lp-about-btn" data-action="open-site">GitHub</button>
     </div>
     <div class="lp-about-site">
       <div style="min-width:0;">
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">Releases &amp; Verification (Zero Auto-Telemetry)</div>
-        <div style="font-size:12px;color:#cbd5e1;">BTCWit Wallet never phones home. Check GitHub Releases manually for signed builds.</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">${esc(tr('Releases & Verification (Zero Auto-Telemetry)'))}</div>
+        <div style="font-size:12px;color:#cbd5e1;">${esc(tr('BTCWit Wallet never phones home. Check GitHub Releases manually for signed builds.'))}</div>
       </div>
-      <button class="lp-about-btn sec" data-action="open-releases">Releases</button>
+      <button class="lp-about-btn sec" data-action="open-releases">${esc(tr('Releases'))}</button>
     </div>
   </div>
   <div class="lp-about-ftr">
-    <span>Licensed under Apache-2.0 · BTCWit Contributors</span>
-    <button class="lp-about-btn sec" data-action="close-about">Close</button>
+    <span>${esc(tr('Licensed under Apache-2.0 · BTCWit Contributors'))}</span>
+    <button class="lp-about-btn sec" data-action="close-about">${esc(tr('Close'))}</button>
   </div>
 </div>`;
     bd.classList.add('open');

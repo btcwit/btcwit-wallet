@@ -15,7 +15,7 @@ if(POLICY CMP0167)
 endif()
 
 project(BTCWitWallet
-    VERSION     1.0.0
+    VERSION     1.1.0
     DESCRIPTION "Self-custodial open-source native Bitcoin desktop wallet"
     LANGUAGES   C CXX
 )
@@ -114,10 +114,12 @@ if(BTCWIT_BUILD_TESTS)
     set_tests_properties(BTCWitWallet_core_test PROPERTIES TIMEOUT 180)
 endif()
 
-# ---- Embedded English Web UI ----
+# ---- Embedded Multi-Language Web UI ----
 set(_BTCWIT_EMBED_CPP "${CMAKE_CURRENT_BINARY_DIR}/generated/WBEmbeddedWebData_BTCWitWallet.cpp")
 set(_BTCWIT_APP_JS_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/web/js/state.js"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/web/js/i18n-packs.js"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/web/js/i18n.js"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/web/js/api.js"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/web/js/modals.js"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/web/js/wallet.js"
@@ -152,6 +154,9 @@ add_custom_command(
 
 # ---- Desktop Application (Windows WebView2 / macOS WKWebView) ----
 if(WIN32)
+    set_source_files_properties(src/platform/win/res/BTCWitWallet.rc PROPERTIES
+        OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/core/WBVersion.h"
+    )
     add_executable(BTCWitWallet WIN32
         src/platform/win/main.cpp
         src/platform/win/WBHidWin.cpp

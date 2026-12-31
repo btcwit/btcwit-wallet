@@ -24,6 +24,7 @@ Built to pair Sparrow-class sovereign Bitcoin capabilities with native desktop s
   - Coldcard, Trezor, Ledger (with Bitcoin App v2 policy registration & HMAC persistence), and BitBox02 (with 20-character OLED pairing verification).
 - **Air-Gap Cold/Hot Pairing**: Hard OS network-interface probe + Air-Gap enforcement switch that blocks all outbound sockets at the native layer; animated **BBQr** & static QR PSBT exchange.
 - **Backup & Recovery**: BIP-39 12/24-word mnemonics + BIP-39 passphrase, dice/extra entropy mixing, 3-word random backup verification quiz, offline paper-backup drill, Vault Health Check, and BIP-85 child entropy derivation.
+- **Native Desktop UX & 20 Languages**: Instant live language switching across **20 major languages** (English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Brazilian Portuguese, Russian, Italian, Dutch, Polish, Turkish, Vietnamese, Thai, Indonesian, Ukrainian, Arabic with full RTL layout mirroring, and Hindi) plus automatic OS locale detection — all compiled offline directly into the binary.
 - **Post-Quantum Agility**: Deterministic single-seed ML-DSA-65, SLH-DSA-128s, and X-Wing (X25519 + ML-KEM-768) key derivation alongside local Argon2id vault locking and encrypted `.btcwitvault` backups.
 
 ### Transaction Construction, Privacy & Verification
